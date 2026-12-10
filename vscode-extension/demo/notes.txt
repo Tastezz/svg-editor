@@ -1,0 +1,1 @@
+验收示例：example.svg 应显示 []，此文本文件和 folder.svg 目录均无标记。

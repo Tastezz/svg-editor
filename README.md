@@ -2,6 +2,8 @@
 
 用 TypeScript 和面向对象设计实现 SVG 命令行编辑器。
 
+第二次作业第一部分为 VS Code 添加 SVG 文件标记和原生大纲。扩展安装、F5 演示、测试和截图见[插件实践报告](doc/README.md#vscode-practice)。
+
 支持 REPL、六种内置图形（rect / circle / ellipse / line / text / g）、图形树编辑、undo/redo 和 SVG 文件读写。编辑操作采用 Command，叶子图形与容器通过 Composite 统一处理。
 
 ## 安装与运行
