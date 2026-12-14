@@ -11,6 +11,6 @@ export class CreateCommand extends EditCommand {
   protected override apply(document: SvgDocument): string {
     const shape = this.factory.create(this.type,this.id,this.#parameters);
     document.add(shape,this.parentId);
-    return `${shape.label} created${this.parentId === undefined ? '' : ` in g#${this.parentId}`}`;
+    return `${this.factory.created(this.type,shape)}${this.parentId === undefined ? '' : ` in g#${this.parentId}`}`;
   }
 }

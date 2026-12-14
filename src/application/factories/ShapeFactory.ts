@@ -12,6 +12,10 @@ export class ShapeFactory implements ShapeReader {
     return shape;
   }
 
+  created(type: string, shape: Shape): string {
+    return this.provider(type).created?.(shape) ?? shape.label + ' created';
+  }
+
   fromSvg(input: ShapeInput): Shape {
     const id = input.attributes.id;
     if (!id) throw new Error('SVG adapter must assign missing ids before construction');

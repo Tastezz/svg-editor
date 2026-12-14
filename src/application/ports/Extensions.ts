@@ -10,6 +10,7 @@ export interface ShapeProvider {
   read(input: ShapeInput, children: readonly Shape[]): Shape;
   readonly geometry?: readonly string[];
   readonly svgTag?: string;
+  created?(shape: Shape): string;
 }
 
 export interface Arguments {
@@ -39,7 +40,7 @@ export interface TreeDecorator {
 
 export interface AttributeHandler {
   handles(target: Shape, attribute: string): boolean;
-  apply(target: Shape, attribute: string, value: string): void;
+  apply(target: Shape, attribute: string, value: string): void | { summary: string; restored: string };
 }
 
 export interface Extensions {

@@ -25,6 +25,7 @@ class Pair implements AttributeHandler {
       child.set('fill',value);
       if (value === 'fail') throw new Error('partial update');
     }
+    return {summary:'updated pair',restored:'restored pair'};
   }
 }
 
@@ -38,10 +39,10 @@ test('set dispatches once on a draft, undo/redo atomically restore both children
   await install('first');
   await run('set b fill red');
   const original = session.document.toElement();
-  await run('set a pair blue');
+  assert.equal(await run('set a pair blue'),'updated pair');
   const edited = session.document.toElement();
   assert.deepEqual(session.document.find('a').children.map(child => child.attributes.fill),['blue','blue']);
-  await run('undo');
+  assert.equal(await run('undo'),'undone: restored pair');
   const history = session.historyState;
   await assert.rejects(run('set a pair fail'),/partial update/);
   await install('second');
@@ -85,6 +86,7 @@ class SpecialGroup implements ShapeProvider {
   readonly syntax = 'special';
   readonly svgTag = 'g';
   reads = 0;
+  created(shape: Shape) { return 'special ' + shape.id; }
   create(id: string) {
     const result = new Group(id);
     result.importPresentation('data-kind','special');
@@ -104,7 +106,9 @@ test('custom provider creates, round trips nested SVG, and falls back to plain g
   const dispose = await registry.install({name:'example',contributes:{shapes:['special']}},{
     activate(ctx) { ctx.register('shapes','special',provider); }
   });
-  for (const line of ['init','create special a','create g b in a','save s','read s']) await run(line);
+  await run('init');
+  assert.equal(await run('create special a'),'special a');
+  for (const line of ['create g b in a','save s','read s']) await run(line);
   assert.equal(provider.reads,1);
   dispose();
   await run('read s');
