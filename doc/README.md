@@ -170,8 +170,9 @@ npm run cli
    npm run build
    ```
 
-2. 在 VS Code 选择「文件 → 打开文件夹」，打开 **vscode-extension** 这一级目录。按 **F5**，选择「SVG Lab · 启动示例」。新打开的 Extension Development Host 窗口会直接展示示例目录。修改 TypeScript 源码后，重新编译并重启调试会话。
-3. 在开发宿主的 Explorer 对照 `example.svg`、`notes.txt` 和目录 `folder.svg`。确认「Explorer: Decorations: Badges」设置已开启。在 `example.svg` 上右键，选择「打开方式 → 文本编辑器」，再展开侧栏的「大纲 / Outline」。
+2. 在 VS Code 选择「文件 → 打开文件夹」，打开 **vscode-extension** 这一级目录。若显示「Restricted Mode」，核实目录后通过「Manage → Trust」信任当前项目。按 **F5** 或选择「Run → Start Debugging」，运行「SVG Lab · 启动示例」。修改 TypeScript 源码后，重新编译并重启调试会话。
+3. 切换到标题含 **[Extension Development Host]** 和 **demo** 的新窗口。在 macOS 上可从「Window」菜单选择它。若左边没有文件列表，按 **⇧⌘E** 显示 Explorer。对照 `example.svg`、`notes.txt` 和目录 `folder.svg`，确认「Explorer: Decorations: Badges」已开启。
+   打开 `example.svg`，再展开左下角的「Outline」。[示例工作区设置](../vscode-extension/demo/.vscode/settings.json)让此目录中的 SVG 默认以源码打开，避免点击大纲时切回图片预览。若之前已打开图片预览，关闭该标签页并重新打开文件。
 4. 依次展开 `svg → g#flow → g#step`，点击 `rect#start`。光标应跳到示例第 4 行的 `rect`；下一行的 `text` 没有 id。将 `start` 改为 `end`，暂不保存，观察名称更新。删去最后的 `</svg>`，再撤销这次删除，观察大纲清空、恢复。关闭示例时可放弃这几次试改。
 
 ### 宿主如何调用扩展
