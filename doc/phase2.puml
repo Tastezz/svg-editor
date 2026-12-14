@@ -1,0 +1,39 @@
+@startuml
+!pragma layout smetana
+title Phase 2 CLI 模块依赖
+skinparam componentStyle rectangle
+left to right direction
+component "main.ts\n选择装配方式" as Main
+component "host/assemble\nBuiltinCommands" as Host
+component "host/PluginLoader" as Loader
+component "plugins/shapes\n六种默认图形" as Shapes
+component "可选插件包" as Optional
+component "cli\nDispatcher / Renderers" as CLI
+component "application\nRegistry / Session / History\nShapeFactory / EditCommand" as App
+component "application/ports\nExtensions / IO" as Ports
+component "infrastructure\nSvgCodec / FileDocumentStore" as IO
+component "domain\nSvgDocument / Shape / Group" as Domain
+Main --> Host
+Main --> Loader
+Main --> CLI
+Main --> IO
+Main --> App
+Host --> CLI
+Host --> App
+Host --> Shapes
+Loader --> App
+Loader ..> Optional : 配置解析后动态导入
+Main ..> Optional : 代码装配时导入
+CLI --> App
+CLI --> Ports
+CLI --> Domain
+App --> Ports
+App --> Domain
+IO --> Ports
+IO --> Domain
+Shapes --> Ports
+Shapes --> Domain
+Optional --> Ports
+Optional --> Domain
+Ports --> Domain
+@enduml

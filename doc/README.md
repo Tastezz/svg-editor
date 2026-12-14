@@ -1,3 +1,13 @@
+# Lab1 SVG 编辑器
+
+## Phase 2 CLI 框架
+
+[扩展点清单、装配、配置、ADR 和验证记录](PHASE2.md) · [B、C 接入指南](PLUGIN-GUIDE.md) · [框架阶段指标](../docs/metrics/README.md)
+
+[重构前 PlantUML](architecture.puml) · [重构后 PlantUML](phase2.puml)
+
+以下为 final 标签对应的 Phase 1 报告。
+
 # Lab1 Phase 1：SVG 编辑器（CLI）
 
 仓库：[Tastezz/svg-editor](https://github.com/Tastezz/svg-editor)。
