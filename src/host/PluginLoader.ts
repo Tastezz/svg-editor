@@ -43,6 +43,13 @@ async function manifestFor(file: string): Promise<Manifest> {
 }
 
 export class PluginLoader {
+  readonly #disposers: Array<() => void> = [];
+
+  unload(): void {
+    for (const dispose of this.#disposers.reverse()) dispose();
+    this.#disposers.length = 0;
+  }
+
   constructor(private readonly registry: Registry, private readonly report: (message: string) => void) {}
 
   async loadCode(entries: readonly CodePlugin[]): Promise<void> {
@@ -93,7 +100,8 @@ export class PluginLoader {
 
   private async activate({manifest, plugin, options}: CodePlugin): Promise<void> {
     try {
-      await this.registry.install(manifest,plugin,options);
+      const dispose = await this.registry.install(manifest,plugin,options);
+      this.#disposers.push(dispose);
     } catch (error) {
       this.failed(manifest.name,error);
     }

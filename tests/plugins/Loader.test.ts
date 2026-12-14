@@ -57,6 +57,11 @@ test('code and config load the same class, options, help and output bytes', asyn
     assert.deepEqual(Buffer.from((await a.dispatcher.dispatch(input))!),Buffer.from((await b.dispatcher.dispatch(input))!));
   }
   assert.equal(await b.dispatcher.dispatch('echo'),'你好');
+  b.loader.unload();
+  await assert.rejects(b.dispatcher.dispatch('echo'),/unknown command/);
+  assert.ok(b.registry.get('commands','help'));
+  await b.loader.loadConfig(path);
+  assert.equal(await b.dispatcher.dispatch('echo'),'你好');
 });
 
 test('loader reports four failure contracts, dependency errors and duplicates, rolls back and continues', async t => {

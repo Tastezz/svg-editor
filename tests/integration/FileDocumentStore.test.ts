@@ -10,12 +10,20 @@ import { EditorSession } from '../../src/application/EditorSession.js';
 import { CreateCommand } from '../../src/application/commands/CreateCommand.js';
 import { MoveCommand } from '../../src/application/commands/MoveCommand.js';
 
-test('file store replaces regular files, follows symlinks and cleans temporary files', async t => {
+test('file store replaces regular files and cleans temporary files', async t => {
+  const directory = await mkdtemp(join(tmpdir(),'svg-replace-'));
+  t.after(()=>rm(directory,{recursive:true,force:true}));
+  const store = new FileDocumentStore(), file = join(directory,'file.svg');
+  await store.write(file,'original');
+  await store.write(file,'replacement');
+  assert.equal(await store.read(file),'replacement');
+  assert.deepEqual(await readdir(directory),['file.svg']);
+});
+
+test('file store follows symlinks and cleans temporary files', async t => {
   const directory = await mkdtemp(join(tmpdir(),'svg-editor-store-')); t.after(()=>rm(directory,{recursive:true,force:true}));
   const store = new FileDocumentStore(), file = join(directory,'图 file.svg'), link = join(directory,'link.svg');
   await store.write(file,'original'); assert.equal(await store.read(file),'original');
-  await store.write(file,'replacement');
-  assert.equal(await store.read(file),'replacement');
   try { await symlink(file,link); }
   catch (error) {
     if (process.platform !== 'win32' || (error as NodeJS.ErrnoException).code !== 'EPERM') throw error;

@@ -52,13 +52,13 @@ export class Registry {
       for (const {category, name} of pending.values()) {
         if (this.get(category, name)) throw new Error('duplicate registration: ' + category + '/' + name);
       }
-      const declared = manifest.contributes ?? {};
-      if (typeof declared !== 'object' || Array.isArray(declared)
+      const declared = manifest.contributes === undefined ? {} : manifest.contributes;
+      if (!declared || typeof declared !== 'object' || Array.isArray(declared)
           || Object.keys(declared).some(key => !categories.includes(key as Category))) {
         throw new Error('invalid contributes');
       }
       const expected = categories.flatMap(category => {
-        const names = declared[category] ?? [];
+        const names = declared[category] === undefined ? [] : declared[category];
         if (!Array.isArray(names) || names.some(name => typeof name !== 'string')) throw new Error('invalid contributes');
         return [...new Set(names)].map(name => category + '/' + name);
       }).sort();
