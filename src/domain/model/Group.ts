@@ -11,6 +11,7 @@ export class Group extends Shape {
   get isRoot(): boolean { return this.#root; }
   override get children(): readonly Shape[] { return [...this.#children]; }
   override asContainer(): Group { return this; }
+  get canUngroup(): boolean { return true; }
   indexOf(shape: Shape): number { return this.#children.indexOf(shape); }
 
   insert(shape: Shape, index = this.#children.length): void {

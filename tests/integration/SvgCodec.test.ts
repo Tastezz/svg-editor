@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SvgCodec } from '../../src/infrastructure/svg/SvgCodec.js';
 import { SvgTransformParser } from '../../src/infrastructure/svg/SvgTransformParser.js';
-import { ShapeFactory } from '../../src/application/factories/ShapeFactory.js';
+import { createFactory } from '../../src/host/assemble.js';
 import { Rect } from '../../src/domain/model/Rect.js';
 import { Text } from '../../src/domain/model/Text.js';
 import { SvgDocument } from '../../src/domain/model/SvgDocument.js';
@@ -11,7 +11,7 @@ import { SvgDocument } from '../../src/domain/model/SvgDocument.js';
 const svg = (content: string, attributes = '') => `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" ${attributes}>${content}</svg>`;
 
 test('assignment SVG with six shape types and unnamed element survives semantic round-trip', () => {
-  const codec = new SvgCodec(new ShapeFactory());
+  const codec = new SvgCodec(createFactory());
   const result = codec.decode(readFileSync('tests/fixtures/other.svg','utf8'));
   assert.equal(result.document.size,7);
   assert.deepEqual(result.warnings,['warning: assigned id rect1 to unnamed <rect>']);
@@ -22,7 +22,7 @@ test('assignment SVG with six shape types and unnamed element survives semantic 
 });
 
 test('missing ids skip every explicit id, including later elements and SVG root', () => {
-  const codec = new SvgCodec(new ShapeFactory());
+  const codec = new SvgCodec(createFactory());
   const result = codec.decode(svg('<rect/><g><rect/><text>开始</text></g><rect id="rect1"/>','id="rect2"'));
   assert.deepEqual(result.warnings,[
     'warning: assigned id rect3 to unnamed <rect>', 'warning: assigned id g1 to unnamed <g>',
@@ -34,7 +34,7 @@ test('missing ids skip every explicit id, including later elements and SVG root'
 });
 
 test('text, CDATA, escaping, empty text and absent default styles are preserved', () => {
-  const codec = new SvgCodec(new ShapeFactory());
+  const codec = new SvgCodec(createFactory());
   const result = codec.decode(svg('<text id="t" x="1" y="2"><![CDATA[开始 & <End> "ok"]]></text><text id="empty"/><rect id="r"/>'));
   const encoded = codec.encode(result.document), restored = codec.decode(encoded).document;
   assert.equal(restored.find('t').textContent,'开始 & <End> "ok"');
@@ -45,7 +45,7 @@ test('text, CDATA, escaping, empty text and absent default styles are preserved'
 });
 
 test('nested transforms, font attributes, root metadata and custom viewBox round-trip', () => {
-  const codec = new SvgCodec(new ShapeFactory());
+  const codec = new SvgCodec(createFactory());
   const document = codec.decode(readFileSync('examples/transforms.svg','utf8')).document;
   const label = document.find('text1'); assert.deepEqual(label.worldTransform().point(60,38),[308,70.4]);
   const restored = codec.decode(codec.encode(document)).document;
@@ -58,7 +58,7 @@ test('nested transforms, font attributes, root metadata and custom viewBox round
 });
 
 test('inline presentation styles override attributes and normalize supported px lengths', () => {
-  const codec = new SvgCodec(new ShapeFactory());
+  const codec = new SvgCodec(createFactory());
   const document = codec.decode(svg('<rect id="r" width="10" fill="red" style="fill: blue; stroke-width: 2px"/>')).document;
   assert.equal(document.find('r').attributes['fill'],'blue');
   assert.equal(document.find('r').attributes['stroke-width'],'2');
@@ -67,7 +67,7 @@ test('inline presentation styles override attributes and normalize supported px 
 });
 
 test('malformed or unsupported SVG fails explicitly instead of losing content', () => {
-  const codec = new SvgCodec(new ShapeFactory());
+  const codec = new SvgCodec(createFactory());
   for (const source of [
     '<svg><g></svg>', '<not-svg/>', svg('<path id="p" d="M0 0"/>'),
     svg('<rect id="r" onclick="alert(1)"/>'), svg('<text id="t"><tspan>mixed</tspan></text>'),
@@ -93,7 +93,7 @@ test('transform parser supports SVG mathematical grammar, including rotation cen
 });
 
 test('XML character validity and CR references are handled beyond parser defaults', () => {
-  const codec = new SvgCodec(new ShapeFactory()), document = new SvgDocument();
+  const codec = new SvgCodec(createFactory()), document = new SvgDocument();
   for (const value of ['\0','\u0007','\uFFFF','\uD800']) {
     assert.throws(()=>new Text('bad',0,0,value),/invalid XML character/);
     assert.throws(()=>codec.decode(svg(`<text id="t">${value}</text>`)),/invalid XML character/);

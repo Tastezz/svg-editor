@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EditorSession } from '../../src/application/EditorSession.js';
-import { ShapeFactory } from '../../src/application/factories/ShapeFactory.js';
+import { createFactory } from '../../src/host/assemble.js';
 import { CreateCommand } from '../../src/application/commands/CreateCommand.js';
 import { DeleteCommand } from '../../src/application/commands/DeleteCommand.js';
 import { MoveCommand } from '../../src/application/commands/MoveCommand.js';
@@ -19,7 +19,7 @@ import { MemoryDocumentCodec } from '../support/MemoryDocumentCodec.js';
 
 const context = () => {
   const store = new MemoryDocumentStore(), codec = new MemoryDocumentCodec();
-  return {store,codec,session:new EditorSession(store,codec),factory:new ShapeFactory()};
+  return {store,codec,session:new EditorSession(store,codec),factory:createFactory()};
 };
 
 test('every edit command is exactly one reversible unit including multi-node operations', () => {

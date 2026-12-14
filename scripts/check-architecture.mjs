@@ -9,7 +9,9 @@ const files = walk(root), all = new Set(files), graph = new Map(), errors = [];
 const allowed = {
   domain:new Set(['domain']), application:new Set(['application','domain']),
   cli:new Set(['cli','application','domain']), infrastructure:new Set(['infrastructure','application','domain']),
-  'main.ts':new Set(['cli','application','infrastructure','domain']),
+  plugins:new Set(['plugins','application','domain']),
+  host:new Set(['host','plugins','application','cli','domain','infrastructure']),
+  'main.ts':new Set(['host','cli','application','infrastructure','domain']),
 };
 for (const file of files) {
   const name = relative(root,file).split(sep).join('/'), layer = name.split('/')[0];
@@ -23,11 +25,12 @@ for (const file of files) {
       if (layer==='cli' && !['node:readline','node:stream'].includes(specifier)) errors.push(`${name}: CLI IO is not isolated: ${specifier}`);
       continue;
     }
+    if (layer==='host' && specifier.endsWith('/package.json')) continue;
     const target = resolve(dirname(file),specifier.replace(/\.js$/,'.ts'));
     if (!all.has(target)) { errors.push(`${name}: unresolved import ${specifier}`); continue; }
     const targetName = relative(root,target).split(sep).join('/'), targetLayer = targetName.split('/')[0];
     if (!allowed[layer]?.has(targetLayer)) errors.push(`${name}: forbidden dependency ${targetName}`);
-    if (layer==='infrastructure' && targetLayer==='application' && !targetName.startsWith('application/ports/')) {
+    if ((layer==='infrastructure' || layer==='plugins') && targetLayer==='application' && !targetName.startsWith('application/ports/')) {
       errors.push(`${name}: adapters may depend on application/ports only`);
     }
     if (!typeOnly) runtime.push(target);
