@@ -1,0 +1,32 @@
+{
+  "name": "svg-workbench",
+  "displayName": "SVG Lab · Explorer and Outline",
+  "description": "Marks SVG files in Explorer and shows their source structure in Outline.",
+  "version": "0.1.0",
+  "publisher": "svg-lab",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc -p . --noEmit",
+    "test:unit": "npm run build && node --test test/parser.test.cjs",
+    "test:host": "npm run build && node test/run.cjs",
+    "test": "npm run test:unit && npm run test:host"
+  },
+  "dependencies": {
+    "sax": "^1.4.1"
+  },
+  "devDependencies": {
+    "@types/sax": "^1.2.7",
+    "@types/vscode": "1.96.0",
+    "@vscode/test-electron": "^2.5.2",
+    "typescript": "~5.9.3"
+  }
+}
