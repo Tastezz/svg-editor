@@ -1,5 +1,33 @@
 # 使用指南
 
+Phase 2 的启动参数和插件接入见 [框架说明](PHASE2.md) 与 [最小示例](PLUGIN-GUIDE.md)。
+
+## Box
+
+在项目根目录用 Node 24 执行 `npm ci`、`npm run build`，再运行：
+
+```sh
+node dist/src/main.js --config examples/box.config.json
+```
+
+输入以下命令。默认装配不包含 box；[示例配置](../examples/box.config.json) 中的插件路径相对于配置文件解析。
+
+```text
+init 800 600
+create g flowchart
+create box n1 120 100 160 60 "开始" in flowchart
+set n1 fill #f5a623
+set n1 label "处理数据"
+undo
+tree
+save sample-box.svg
+read sample-box.svg
+```
+
+撤销标题修改后，树中应看到 `g#n1 (box)`、橙色的 `n1-rect` 和标题为“开始”的 `n1-label`。可在 box 内继续创建图形。必要部件可以同级调序，但不能单独删除、移出或重新编组；删除整个 box 则可一次撤销。未加载插件时读入已保存的 box 将得到普通分组。
+
+完整的 §6.1 版本 B 输入见 [flowchart-box.commands](../examples/flowchart-box.commands)。自动回放使用独立临时目录，不覆盖当前目录的同名 SVG。
+
 ## 安装与示例
 
 需要 Node.js 24 和 npm 11.19.0。在项目根目录运行：

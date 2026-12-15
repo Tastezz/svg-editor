@@ -5,11 +5,12 @@
   "description": "高级软件开发技术 · Lab1 Phase 1：用 TypeScript 和面向对象设计实现 SVG 命令行编辑器。",
   "main": "dist/src/main.js",
   "scripts": {
+    "metrics": "node scripts/metrics.mjs",
     "typecheck": "tsc --noEmit",
     "check:architecture": "node scripts/check-architecture.mjs",
     "render:architecture": "node scripts/render-architecture.mjs",
     "build": "tsc",
-    "test": "npm run build && node --test --test-reporter spec 'dist/tests/**/*.test.js'",
+    "test": "npm run build && node --test --test-reporter spec \"dist/tests/**/*.test.js\"",
     "cli": "npm run build --silent && node dist/src/main.js",
     "demo": "npm run build --silent && node scripts/run-demo.mjs"
   },

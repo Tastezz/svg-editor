@@ -1,5 +1,24 @@
 # 验证记录
 
+## Box
+
+2026-12-15，Windows，Node 24.20.0、npm 11.19.0。框架基线 `3dc121e` 有 66 项通过，C-6 后 81 项全部通过、无跳过；类型检查和 55 个生产源文件的架构检查通过。复核命令：
+
+```sh
+npm run typecheck
+npm run check:architecture
+npm test
+node --test "dist/tests/plugins/box/*.test.js"
+```
+
+[15 项 Box 测试](../tests/plugins/box/) 覆盖部件保护和调序、深拷贝、嵌套、派生 ID 冲突、SVG 往返与降级、属性事务与历史、标签注册与卸载。集成测试用真实 CLI 和单独配置回放 §6.1 B，检查标准错误为空、进程退出码、属性反馈和标签，再读回 8 个元素的 SVG 核对顺序、变换、颜色和标题。
+
+AI 辅助开发中的修正：首次失败读入测试误将 save 路径视为 read 来源，改为先读回原文件再检查失败后的文档、来源和 redo。属性测试改用完整撤销反馈断言，兼容分派器的可空返回类型。
+
+未覆盖团队的双装配差异演示和 B 的真实 modified-star（目前用替身验证顺序）。move/undo 沿用框架反馈，不宣称与示例逐字一致。解组已拒绝，框架仍报告 `cannot ungroup: <id>` 而非要求的 `cannot ungroup composite shape: <id>`，待 A 修正。以下 Phase 1 记录不作为本轮浏览器或交互终端复验。
+
+## Phase 1
+
 检查日期：2026-10-26。记录自动测试、真实终端、浏览器显示与独立检出复现的结果。
 
 ## 检查结果

@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ShapeFactory } from '../../src/application/factories/ShapeFactory.js';
+import { createFactory } from '../../src/host/assemble.js';
 import { Transform } from '../../src/domain/model/Transform.js';
 
 test('one factory creates all six built-ins with omitted and explicit styles', () => {
-  const factory = new ShapeFactory();
+  const factory = createFactory();
   const cases: [string,string[]][] = [['rect',['1','2','3','4']],['circle',['1','2','3']],
     ['ellipse',['1','2','3','4']],['line',['1','2','3','4']],['text',['1','2','My Diagram']],['g',[]]];
   for (const [type,parameters] of cases) {
@@ -16,7 +16,7 @@ test('one factory creates all six built-ins with omitted and explicit styles', (
 });
 
 test('factory enforces shape schema, numeric validity and Phase 1 type boundary', () => {
-  const factory = new ShapeFactory();
+  const factory = createFactory();
   assert.throws(()=>factory.create('rect','r',['0','0','1']),/invalid shape parameters/);
   assert.throws(()=>factory.create('g','g',['extra']),/invalid shape parameters/);
   assert.throws(()=>factory.create('circle','c',['0','0','-1']),/negative/);
@@ -25,7 +25,7 @@ test('factory enforces shape schema, numeric validity and Phase 1 type boundary'
 });
 
 test('SVG reconstruction uses same factory and preserves nested types and metadata', () => {
-  const factory = new ShapeFactory();
+  const factory = createFactory();
   const group = factory.fromSvg({tag:'g',attributes:{id:'g','data-kind':'box',fill:'red'},text:null,
     transform:new Transform(2,0,0,2,10,20),children:[{
       tag:'text',attributes:{id:'t',x:'3',y:'4','font-size':'16'},text:'开始 & <End>',

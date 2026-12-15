@@ -2,15 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable, Writable } from 'node:stream';
 import { EditorSession } from '../../src/application/EditorSession.js';
-import { ShapeFactory } from '../../src/application/factories/ShapeFactory.js';
-import { CommandDispatcher } from '../../src/cli/CommandDispatcher.js';
+import { createDispatcher } from '../../src/host/assemble.js';
 import { Repl } from '../../src/cli/Repl.js';
 import { MemoryDocumentStore } from '../support/MemoryDocumentStore.js';
 import { MemoryDocumentCodec } from '../support/MemoryDocumentCodec.js';
 
 const context = () => {
   const session = new EditorSession(new MemoryDocumentStore(),new MemoryDocumentCodec());
-  return {session,dispatcher:new CommandDispatcher(session,new ShapeFactory())};
+  return {session,dispatcher:createDispatcher(session)};
 };
 
 test('CLI create supports all types in containers without mistaking quoted in or colors', async () => {

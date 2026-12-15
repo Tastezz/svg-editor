@@ -6,6 +6,8 @@
 
 支持 REPL、六种内置图形（rect / circle / ellipse / line / text / g）、图形树编辑、undo/redo 和 SVG 文件读写。编辑操作采用 Command，叶子图形与容器通过 Composite 统一处理。
 
+Phase 2 可选插件 `box` 提供带标题的矩形、属性转发和树标签。默认不加载；运行 `npm run cli -- --config examples/box.config.json` 启用。见 [Box 示例](doc/QUICKSTART.md#box)。
+
 ## 安装与运行
 
 使用 Node.js 24，具体版本见 `.node-version`。npm 版本为 11.19.0，项目依赖由 `package-lock.json` 锁定。
@@ -33,7 +35,7 @@ npm run check:architecture
 npm test
 ```
 
-已通过 55 项自动测试、43 个源文件的架构检查、交互终端与浏览器检查，以及独立干净检出复现。检查日期、覆盖范围和结果见 [验证记录](doc/VALIDATION.md)。
+Phase 2 插件测试及 Phase 1 的交互终端、浏览器、独立检出检查见 [验证记录](doc/VALIDATION.md)。
 
 ## 项目文档
 
