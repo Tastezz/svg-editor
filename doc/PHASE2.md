@@ -4,13 +4,14 @@
 
 ## 运行与装配
 
-Node 24 下先执行 npm ci 和 npm run build。默认启用原有命令和图形。默认的可选插件列表为空。
+Node 24 下先执行 npm ci 和 npm run build。默认启用原有命令和图形。根配置依次启用 stats、dir、box、modified-star。
 
 | 命令 | 行为 |
 |---|---|
 | node dist/src/main.js | 读取项目根目录 plugins.config.json，与启动目录无关 |
 | node dist/src/main.js --config path/to/config.json | 指定另一份配置，路径相对于启动目录 |
-| node dist/src/main.js --code | 使用 src/main.ts 的 codePlugins 数组 |
+| node dist/src/host/b-cli.js | 静态注册四个可选包，支持 --disable=box 等开关 |
+| node dist/src/main.js --code | 保留空代码集合，用于 final 回归 |
 | npm run metrics -- final HEAD | 从两个 Git 提交生成 [文件职责、行数和圈复杂度](../docs/metrics/README.md) |
 
 配置示例适用于已经安装下述包的工作区。
@@ -32,10 +33,10 @@ plugins 必须是数组。module 是非空字符串，enabled 可省略且默认
 
 | 接口与类别 | 调用位置与职责 | 已有实现和禁用行为 | 失败处理 |
 |---|---|---|---|
-| ShapeProvider / shapes | src/application/factories/ShapeFactory.ts 的 create、fromSvg、created 负责创建、读回与创建提示 | BuiltinShape 提供 rect、circle、ellipse、line、text、g。测试 SpecialGroup 验证复合图形。缺少特化插件时按 SVG 原标签读回 | 未注册类型报 unknown shape type。提供器改变 ID、读回失败或重复 ID 都拒绝提交 |
-| Command / commands | src/cli/CommandDispatcher.ts 的 dispatch 按名字查找并调用 run。src/host/BuiltinCommands.ts 的 help 读取 syntax | 原有命令表和测试 Echo。注销后 help 移除该项 | unknown command 或 invalid command output。run 抛错由 REPL 报告后继续 |
-| TreeDecorator / decorators | src/cli/TreeRenderer.ts 的 render 对画布、子树根及后代调用 label | 测试 Marker 和固定标签。无装饰器时保持 Phase 1 字节输出 | 返回非字符串或多行则报 invalid tree label |
-| AttributeHandler / attributes | src/application/commands/SetCommand.ts 的 apply 查询 handles 并在编辑草稿调用 apply | 测试 Pair。无命中时 Shape.set 使用已有白名单 | 多个命中报 ambiguous attribute，处理失败丢弃草稿。未支持属性报 unknown attribute |
+| ShapeProvider / shapes | src/application/factories/ShapeFactory.ts 的 create、fromSvg、created 负责创建、读回与创建提示 | BuiltinShape 提供 rect、circle、ellipse、line、text、g。BoxProvider 创建并读回 box。缺少特化插件时按 SVG 原标签读回 | 未注册类型报 unknown shape type。提供器改变 ID、读回失败或重复 ID 都拒绝提交 |
+| Command / commands | src/cli/CommandDispatcher.ts 的 dispatch 按名字查找并调用 run。src/host/BuiltinCommands.ts 的 help 读取 syntax | 原有命令表、StatsCommand、DirCommand。注销后 help 移除该项 | unknown command 或 invalid command output。run 抛错由 REPL 报告后继续 |
+| TreeDecorator / decorators | src/cli/TreeRenderer.ts 的 render 对画布、子树根及后代调用 label | BoxTreeDecorator 和 ModifiedStar。无装饰器时保持 Phase 1 字节输出 | 返回非字符串或多行则报 invalid tree label |
+| AttributeHandler / attributes | src/application/commands/SetCommand.ts 的 apply 查询 handles 并在编辑草稿调用 apply | BoxAttributeHandler 转发 fill 和 label。无命中时 Shape.set 使用已有白名单 | 多个命中报 ambiguous attribute，处理失败丢弃草稿。未支持属性报 unknown attribute |
 
 ## 架构决策
 
@@ -63,7 +64,7 @@ ShapeFactory.fromSvg 以 data-kind 查找特化提供器，同时要求 svgTag �
 
 ### ADR 4 · 标签与保存点
 
-建议 B 按内容相对最近一次成功保存或读入判断变化。init 建立空画布基准。新节点立即标记，祖先随子树内容变化，撤销回保存点后消失。EditorSession 仅保存通用基准，标签状态由各装饰器实例维护。渲染器按实际注册顺序拼接非空结果，每项前一个空格。标签策略已用测试装饰器验证，实际插件由 B、C 接入。
+ModifiedStar 按内容相对最近一次成功保存或读入判断变化。init 建立空画布基准。新节点立即标记，祖先随子树内容变化，撤销回保存点后消失。EditorSession 仅保存通用基准，标签状态由各装饰器实例维护。渲染器按实际注册顺序拼接非空结果，每项前一个空格。先注册 box 后注册 modified-star，实际组合输出 `(box) *`。
 
 ## Box
 
@@ -85,9 +86,11 @@ Box 继承 Group。用直接子节点的派生 ID 和类型确定 `<id>-rect`（
 
 沿用 ADR 3。保存为带 `data-kind="box"` 的 g。已安装时接收递归解码的子节点，不用创建模板覆盖用户数据；缺件、错名、错类型或容器含直接非空文本均拒绝整个读入。重复 ID 由 SVG 解码器拒绝。没有插件则按 g 保留元数据及子树，不提供部件保护或属性转发。注销只移除注册项，不转换已打开文档的实例。
 
-验证结果和未完成的联合验收见 [Box 验证](VALIDATION.md#box)。
+见 [Box 专项验证](VALIDATION.md#box) 和[联合验收](INTEGRATION.md)。
 
 ## 框架节点验证与 AI 协作记录
+
+以下保留 A 交付时的历史记录。最新状态见[联合验收](INTEGRATION.md)。
 
 - Windows、Node 24.24.0。基线 55 项中 54 项通过，一项创建文件符号链接被系统拒绝。检查后将普通文件替换拆为独立用例，仅在 Windows 创建链接返回 EPERM 时跳过链接测试。重构后 npm test 共 66 项，65 项通过、1 项跳过。类型检查、50 个源文件的架构检查与流程图 demo 通过。
 - tests/fixtures/final 的标准输出、标准错误和 SVG 从原始 final 编译结果生成。tests/integration/Compatibility.test.ts 在独立临时目录用两种装配重放基础会话和流程图 A，逐字节比较三类输出。tests/plugins/Loader.test.ts 验证包名、相对路径、四类失败、重复、回滚、重载和并发。

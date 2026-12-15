@@ -6,7 +6,7 @@
 
 支持 REPL、六种内置图形（rect / circle / ellipse / line / text / g）、图形树编辑、undo/redo 和 SVG 文件读写。编辑操作采用 Command，叶子图形与容器通过 Composite 统一处理。
 
-Phase 2 可选插件 `box` 提供带标题的矩形、属性转发和树标签。默认不加载；运行 `npm run cli -- --config examples/box.config.json` 启用。见 [Box 示例](doc/QUICKSTART.md#box)。
+Phase 2 可选插件 `box` 提供带标题的矩形、属性转发和树标签。根配置按 stats、dir、box、modified-star 加载。仅启用 box 可运行 `npm run cli -- --config examples/box.config.json`。完整代码装配及回归命令见[联合验收](doc/INTEGRATION.md)。见 [Box 示例](doc/QUICKSTART.md#box)。
 
 ## 安装与运行
 

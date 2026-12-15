@@ -1,16 +1,16 @@
 # CLI 重构指标
 
-基线 `7fa807626e99f497356d932814ba97c109051168` → 对照 `3bf93429355687309bd6b57820b6a3fbd4b59371`。
+基线 `7fa807626e99f497356d932814ba97c109051168` → 对照 `2b519919887e4a033279f4ca98e3173f033ef673`。
 统计 Git 树中生产 TypeScript 非空物理行，含注释。排除测试、声明、依赖和构建产物。VSCode 单列。
 圈复杂度按 TypeScript AST 累加。每个有函数体的函数、方法、访问器或构造器计 1，条件、循环、非默认 case、catch、三元、&&、|| 和 ?? 各加 1。
 
 | 范围 | 基线行数 | 当前行数 | 基线复杂度 | 当前复杂度 | 复杂度增量 |
 |---|---:|---:|---:|---:|---:|
 | 内核 | 1266 | 1350 | 523 | 551 | 28 |
-| 装配处 | 13 | 212 | 3 | 85 | 82 |
-| 插件 | 0 | 52 | 0 | 22 | 22 |
-| CLI 合计 | 1279 | 1614 | 526 | 658 | 132 |
-| VSCode | 0 | 0 | 0 | 0 | 0 |
+| 装配处 | 13 | 241 | 3 | 88 | 85 |
+| 插件 | 0 | 284 | 0 | 104 | 104 |
+| CLI 合计 | 1279 | 1875 | 526 | 743 | 217 |
+| VSCode | 0 | 88 | 0 | 23 | 23 |
 
 | 文件 | 职责 | 范围 | 行数 | 复杂度 |
 |---|---|---|---:|---:|
@@ -57,10 +57,28 @@
 | `src/host/BuiltinCommands.ts` | 装配原有命令与帮助信息 | 装配处 | 67 | 35 |
 | `src/host/PluginLoader.ts` | 解析配置、模块和清单 | 装配处 | 102 | 40 |
 | `src/host/assemble.ts` | 连接默认实现与注册表 | 装配处 | 20 | 3 |
+| `src/host/b-cli.ts` | 静态装配可选插件并启动 REPL | 装配处 | 29 | 3 |
 | `src/infrastructure/fs/FileDocumentStore.ts` | 文件读取与原子保存 | 内核 | 29 | 9 |
 | `src/infrastructure/svg/SvgCodec.ts` | SVG 与领域树转换 | 内核 | 131 | 70 |
 | `src/infrastructure/svg/SvgNumbers.ts` | SVG 数值转换 | 内核 | 8 | 3 |
 | `src/infrastructure/svg/SvgTransformParser.ts` | 解析 SVG 变换 | 内核 | 36 | 18 |
 | `src/main.ts` | 启动 REPL 与选择装配方式 | 装配处 | 23 | 7 |
+| `src/plugins/box/Box.ts` | 维护复合图形及必要部件 | 插件 | 47 | 24 |
+| `src/plugins/box/BoxAttributeHandler.ts` | 转发矩形填充和标题修改 | 插件 | 28 | 8 |
+| `src/plugins/box/BoxProvider.ts` | 构造和读回复合图形 | 插件 | 33 | 8 |
+| `src/plugins/box/BoxTreeDecorator.ts` | 追加复合图形类型标签 | 插件 | 7 | 4 |
+| `src/plugins/box/index.ts` | box 模块入口 | 插件 | 12 | 1 |
+| `src/plugins/dir/DirCommand.ts` | 排序并格式化启动目录 | 插件 | 23 | 14 |
+| `src/plugins/dir/DirectoryReader.ts` | 定义目录读取接口 | 插件 | 7 | 0 |
+| `src/plugins/dir/NodeDirectoryReader.ts` | 适配 Node 目录项 | 插件 | 11 | 4 |
+| `src/plugins/dir/index.ts` | dir 模块入口 | 插件 | 9 | 1 |
+| `src/plugins/modified-star/ModifiedStar.ts` | 比较保存点子树并追加星号 | 插件 | 15 | 11 |
+| `src/plugins/modified-star/index.ts` | modified-star 模块入口 | 插件 | 8 | 1 |
 | `src/plugins/shapes/BuiltinShape.ts` | 原有图形参数及 SVG 读回 | 插件 | 28 | 15 |
 | `src/plugins/shapes/index.ts` | shapes 模块入口 | 插件 | 24 | 7 |
+| `src/plugins/stats/StatsCommand.ts` | 深度优先统计叶子和容器 | 插件 | 24 | 5 |
+| `src/plugins/stats/index.ts` | stats 模块入口 | 插件 | 8 | 1 |
+| `vscode-extension/src/SvgDocumentSymbolProvider.ts` | 提供 SVG 文档大纲 | VSCode | 18 | 7 |
+| `vscode-extension/src/SvgFileDecorationProvider.ts` | 提供 SVG 文件标记 | VSCode | 15 | 5 |
+| `vscode-extension/src/SvgOutlineParser.ts` | 解析 SVG 大纲层次 | VSCode | 43 | 10 |
+| `vscode-extension/src/extension.ts` | 注册 VS Code 扩展能力 | VSCode | 12 | 1 |

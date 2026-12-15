@@ -1,6 +1,6 @@
 # B、C 接入说明
 
-公共接口以 [Extensions.ts](../src/application/ports/Extensions.ts) 为准。这里的约定是 A 分支提供的首版，需要三人确认。插件可以使用 application/ports 和 domain 的公开接口。插件包放在 src/plugins/<包名>/，每个类独立一个文件，默认导出具有 activate 方法的对象。编译后配置指向 dist/src/plugins/<包名>。新增插件只在本包内实现逻辑。
+公共接口以 [Extensions.ts](../src/application/ports/Extensions.ts) 为准。完整接入示例见[联合验收](INTEGRATION.md)。插件可以使用 application/ports 和 domain 的公开接口。插件包放在 src/plugins/<包名>/，每个类独立一个文件，默认导出具有 activate 方法的对象。编译后配置指向 dist/src/plugins/<包名>。新增插件只在本包内实现逻辑。
 
 ## 先跑一个最小命令
 
@@ -35,12 +35,13 @@ export default plugin;
 { "plugins": [{ "module": "./dist/src/plugins/count-demo" }] }
 ```
 
-代码装配改 src/main.ts，在 codePlugins 定义位置静态导入同一实现与清单，重新构建并用 node dist/src/main.js --code 验证。
+代码装配在 src/host/b-cli.ts 顶部导入实现与清单，并在 plugins 数组中加入下列条目。重新构建后运行 node dist/src/host/b-cli.js。
 
 ```ts
-import count from './plugins/count-demo/index.js';
-import countManifest from './plugins/count-demo/package.json' with { type: 'json' };
-const codePlugins: CodePlugin[] = [{manifest: countManifest, plugin: count, options: {}}];
+import count from '../plugins/count-demo/index.js';
+import countManifest from '../plugins/count-demo/package.json' with { type: 'json' };
+// 在 plugins 数组中加入
+// { manifest: countManifest, plugin: count },
 ```
 
 ## B 的三个接入点

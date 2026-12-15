@@ -10,7 +10,7 @@ Phase 2 的启动参数和插件接入见 [框架说明](PHASE2.md) 与 [最小�
 node dist/src/main.js --config examples/box.config.json
 ```
 
-输入以下命令。默认装配不包含 box；[示例配置](../examples/box.config.json) 中的插件路径相对于配置文件解析。
+输入以下命令。本例只启用 box，默认根配置另含 stats、dir 和 modified-star；[示例配置](../examples/box.config.json) 中的插件路径相对于配置文件解析。
 
 ```text
 init 800 600

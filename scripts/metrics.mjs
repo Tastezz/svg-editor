@@ -32,6 +32,12 @@ function category(file) {
 }
 
 const roles = {
+  'b-cli':'静态装配可选插件并启动 REPL', StatsCommand:'深度优先统计叶子和容器',
+  DirCommand:'排序并格式化启动目录', DirectoryReader:'定义目录读取接口', NodeDirectoryReader:'适配 Node 目录项',
+  ModifiedStar:'比较保存点子树并追加星号', Box:'维护复合图形及必要部件', BoxProvider:'构造和读回复合图形',
+  BoxAttributeHandler:'转发矩形填充和标题修改', BoxTreeDecorator:'追加复合图形类型标签',
+  SvgDocumentSymbolProvider:'提供 SVG 文档大纲', SvgFileDecorationProvider:'提供 SVG 文件标记',
+  SvgOutlineParser:'解析 SVG 大纲层次', extension:'注册 VS Code 扩展能力',
   main:'启动 REPL 与选择装配方式', assemble:'连接默认实现与注册表', BuiltinCommands:'装配原有命令与帮助信息',
   Registry:'校验、提交和撤销插件注册', Extensions:'扩展接口与生命周期契约', PluginLoader:'解析配置、模块和清单',
   BuiltinShape:'原有图形参数及 SVG 读回', EditorSession:'文档会话、保存点与历史管理',
