@@ -80,7 +80,8 @@ test('individual config switches control help, dispatch, labels and exact unknow
     assert.equal(lines.includes('(total 0, containers 1)'),enabled.includes('stats'));
     assert.equal(result.stderr.toString(), ['stats','dir'].filter(name => !enabled.includes(name))
       .map(name => 'error: unknown command: ' + name + '\n').join(''));
-    if (enabled.length === 3) assert.deepEqual(result,execute(code,cwd,input));
+    const disabled = ['box', ...names.filter(name => !enabled.includes(name))];
+    assert.deepEqual(result,execute([...code, ...disabled.map(name => '--disable=' + name)],cwd,input));
     if (!enabled.length) assert.deepEqual(result,execute([main,'--code'],cwd,input));
   }
 });
