@@ -44,6 +44,18 @@ function host() {
   return {registry,loader,errors,dispatcher:createDispatcher(session,registry)};
 }
 
+test('absolute paths and file URLs preserve spaces, Unicode, hash and percent characters', async t => {
+  const {path,fixture,config} = await setup(t);
+  const {file} = await fixture('目录 #100%',echo,['echo']);
+  for (const module of [file,pathToFileURL(file).href]) {
+    const {loader,errors,dispatcher} = host();
+    await config([{module,options:{message:'ok'}}]);
+    await loader.loadConfig(path);
+    assert.deepEqual(errors,[]);
+    assert.equal(await dispatcher.dispatch('echo'),'ok');
+  }
+});
+
 test('only registry failures get duplicate or mismatch diagnostics in both assemblies', async t => {
   const {path,fixture,config} = await setup(t);
   const start = `export default {activate(ctx) {
