@@ -1,21 +1,22 @@
 # CLI 重构指标
 
-基线 `7fa807626e99f497356d932814ba97c109051168` → 对照 `2b519919887e4a033279f4ca98e3173f033ef673`。
+基线 `7fa807626e99f497356d932814ba97c109051168` → 对照 `67fc094b6df39e26d81ad43d2a5b8766591a93fc`。
 统计 Git 树中生产 TypeScript 非空物理行，含注释。排除测试、声明、依赖和构建产物。VSCode 单列。
 圈复杂度按 TypeScript AST 累加。每个有函数体的函数、方法、访问器或构造器计 1，条件、循环、非默认 case、catch、三元、&&、|| 和 ?? 各加 1。
 
 | 范围 | 基线行数 | 当前行数 | 基线复杂度 | 当前复杂度 | 复杂度增量 |
 |---|---:|---:|---:|---:|---:|
-| 内核 | 1266 | 1350 | 523 | 551 | 28 |
-| 装配处 | 13 | 241 | 3 | 88 | 85 |
+| 内核 | 1266 | 1358 | 523 | 552 | 29 |
+| 装配处 | 13 | 256 | 3 | 93 | 90 |
 | 插件 | 0 | 284 | 0 | 104 | 104 |
-| CLI 合计 | 1279 | 1875 | 526 | 743 | 217 |
+| CLI 合计 | 1279 | 1898 | 526 | 749 | 223 |
 | VSCode | 0 | 88 | 0 | 23 | 23 |
 
 | 文件 | 职责 | 范围 | 行数 | 复杂度 |
 |---|---|---|---:|---:|
 | `src/application/EditorSession.ts` | 文档会话、保存点与历史管理 | 内核 | 61 | 21 |
-| `src/application/Registry.ts` | 校验、提交和撤销插件注册 | 内核 | 80 | 45 |
+| `src/application/RegistrationError.ts` | 标识重复注册和清单不匹配，供宿主区分插件异常 | 内核 | 6 | 1 |
+| `src/application/Registry.ts` | 校验、提交和撤销插件注册 | 内核 | 82 | 45 |
 | `src/application/commands/AddToCommand.ts` | AddTo 编辑命令 | 内核 | 9 | 2 |
 | `src/application/commands/BackCommand.ts` | Back 编辑命令 | 内核 | 8 | 2 |
 | `src/application/commands/CreateCommand.ts` | Create 编辑命令 | 内核 | 15 | 3 |
@@ -55,7 +56,7 @@
 | `src/domain/model/Transform.ts` | 仿射变换 | 内核 | 45 | 15 |
 | `src/domain/model/XmlValue.ts` | XML 字符校验 | 内核 | 13 | 11 |
 | `src/host/BuiltinCommands.ts` | 装配原有命令与帮助信息 | 装配处 | 67 | 35 |
-| `src/host/PluginLoader.ts` | 解析配置、模块和清单 | 装配处 | 102 | 40 |
+| `src/host/PluginLoader.ts` | 解析配置、模块和清单 | 装配处 | 117 | 45 |
 | `src/host/assemble.ts` | 连接默认实现与注册表 | 装配处 | 20 | 3 |
 | `src/host/b-cli.ts` | 静态装配可选插件并启动 REPL | 装配处 | 29 | 3 |
 | `src/infrastructure/fs/FileDocumentStore.ts` | 文件读取与原子保存 | 内核 | 29 | 9 |

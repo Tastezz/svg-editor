@@ -32,6 +32,7 @@ function category(file) {
 }
 
 const roles = {
+  RegistrationError:'标识重复注册和清单不匹配，供宿主区分插件异常',
   'b-cli':'静态装配可选插件并启动 REPL', StatsCommand:'深度优先统计叶子和容器',
   DirCommand:'排序并格式化启动目录', DirectoryReader:'定义目录读取接口', NodeDirectoryReader:'适配 Node 目录项',
   ModifiedStar:'比较保存点子树并追加星号', Box:'维护复合图形及必要部件', BoxProvider:'构造和读回复合图形',
