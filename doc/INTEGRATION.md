@@ -1,6 +1,6 @@
 # Phase 2 CLI 三方联合验收
 
-2026-12-15，Windows，Node 24.22.3，npm 11.20.0。第二轮复审基于 integration/phase2-final 的 67fc094，生产代码与 6a323a1 一致。以下区分历史节点与本轮候选结果，尚未创建 p2。使用的 Node 符合 engines，和 .node-version 24.20.0 及 packageManager npm 11.19.0 存在小版本差异。
+2026-12-15，Windows，Node 24.22.3，npm 11.20.0。第二轮复审基于 integration/phase2-final 的 67fc094，生产代码与 6a323a1 一致。以下保留复审时的历史记录，主线交付结果见末节。使用的 Node 符合 engines，和 .node-version 24.20.0 及 packageManager npm 11.19.0 存在小版本差异。
 
 ## 复现
 
@@ -111,10 +111,16 @@ foreach ($c in '70498a2','c81bf7b','2f2f0e9','ea55b88','70312a2','9fad720','8147
 
 ## 指标、AI 协作及发布边界
 
-[候选指标](../docs/metrics/README.md) 由[脚本](../scripts/metrics.mjs)执行 `npm run metrics -- final 67fc094b6df39e26d81ad43d2a5b8766591a93fc` 生成。脚本从 Git 对象读取源码，按 TypeScript AST 计算复杂度。此次补全 RegistrationError 的职责，未改变计算口径。
+复审阶段的候选指标 由[脚本](../scripts/metrics.mjs)执行 `npm run metrics -- final 67fc094b6df39e26d81ad43d2a5b8766591a93fc` 生成。脚本从 Git 对象读取源码，按 TypeScript AST 计算复杂度。此次补全 RegistrationError 的职责，未改变计算口径。
 
 发布时先在合并后的 main 确认三方历史、回归和所有交付材料。以冻结源码提交 S 重算 final → S，将结果和文档提交为 R，再检查 R 与 S 的全部计量源码相同，并在 R 上复跑测试。只有获授权且远端已含 R 和交付材料后，才在 R 创建 p2。用独立副本执行 `npm run metrics -- final p2`，核对各文件和汇总，保留含正式标签哈希的复核结果作为发布附件。生成文件无法预写包含它自身的提交哈希。若计量源码发生变化，先重新冻结、生成和验证，不移动发布标签。
 
 AI 审查发现 B 尚未提交，用户确认提交身份及推送范围后先分步推送并核对远端哈希。核查历史发现 C 已含 A，因此无需重复应用框架。比对指南与架构检查后，将静态导入放在 host 组合根，保留 main --code 的空集合。用真实 Box、故障注入、字节对比和独立导出复跑检查建议。未声称完成人工评审、主线发布或最终标签。
 
 后续 P1 复核发现本报告原先遗漏了 Phase 2 §4 引用的 Phase 1 §4.4。复合图形必须输出 `error: cannot ungroup composite shape: <id>`。修正位于 SvgDocument.ungroup 的通用 canUngroup 分支，独立于此前的插件接入提交。第二轮用两个入口复核全文及历史保护，见[验证记录](VALIDATION.md)。
+
+## 主线交付
+
+[PR #2](https://github.com/Tastezz/svg-editor/pull/2) 以合并提交进入 main。冻结版本 10dba6cd78658dfcee59be692543f03855644434 与 c86e4c3 的文件树相同。GitHub 合并时未报告 CI 检查。主线本地重新运行 npm ci、类型检查、架构检查和完整测试，65 个源码文件符合架构约束，109 项测试全部通过。
+
+[正式交付指标](../docs/metrics/README.md) 由 `npm run metrics -- final 10dba6cd78658dfcee59be692543f03855644434` 两次生成，结果一致。指标记录冻结提交，交付提交只更新文档。按课程第二部分 §7，p2 对应本仓库 VSCode 实践和 CLI 重构。第三部分 dsh 插件需单独核验，不能据此标签推断已完成。
