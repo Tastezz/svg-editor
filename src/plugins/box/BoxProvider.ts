@@ -28,6 +28,10 @@ export class BoxProvider implements ShapeProvider {
   }
 
   read(input: ShapeInput, children: readonly Shape[]): Box {
-    return new Box(input.attributes.id!, children);
+    const { id } = input.attributes;
+    if (!id || input.tag !== this.svgTag || input.attributes['data-kind'] !== 'box' || input.text?.trim()) {
+      throw new Error('invalid box structure: ' + id);
+    }
+    return new Box(id, children);
   }
 }

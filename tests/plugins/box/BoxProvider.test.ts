@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { Group } from '../../../src/domain/model/Group.js';
 import { Box } from '../../../src/plugins/box/Box.js';
 import { BoxProvider } from '../../../src/plugins/box/BoxProvider.js';
 import { setup } from './setup.js';
@@ -40,4 +41,53 @@ test('any conflicting id rejects the complete new subtree without recording hist
     assert.equal(session.document.size, 1);
     assert.deepEqual(session.historyState, history);
   }
+});
+
+test('SVG preserves nested box types, extra children, order, presentation and transforms', async () => {
+  const { run, session, store, unload } = await setup();
+  await run('create box outer 1 2 100 50 "A & B"');
+  await run('create box inner 3 4 30 40 "中文" in outer');
+  await run('create g extra in outer');
+  await run('front outer-rect');
+  await run('move outer 10 -3');
+  await run('set inner-rect fill green');
+  const expected = session.document.toElement();
+  await run('save box.svg');
+  assert.match(await store.read('box.svg'), /data-kind="box"/);
+  await run('read box.svg');
+  assert.deepEqual(session.document.toElement(), expected);
+  for (const id of ['outer', 'inner']) assert.ok(session.document.find(id) instanceof Box);
+  unload();
+  await run('read box.svg');
+  assert.deepEqual(session.document.toElement(), expected);
+  for (const id of ['outer', 'inner']) {
+    const shape = session.document.find(id);
+    assert.ok(shape instanceof Group && !(shape instanceof Box));
+    assert.equal(shape.canUngroup, true);
+  }
+});
+
+test('bad box structure or duplicate ids reject the entire read without replacing the session', async () => {
+  const { session, store, run } = await setup();
+  await run('create g original');
+  await run('save original.svg');
+  await run('read original.svg');
+  await run('move original 1 1');
+  await run('undo');
+  const before = session.document;
+  const history = session.historyState;
+  const rect = '<rect id="a-rect"/>';
+  const text = '<text id="a-label">title</text>';
+  for (const children of [rect, text, rect + '<g id="a-label"/>', '<rect id="other"/>' + text,
+    '<g id="nested">' + rect + '</g>' + text, 'unexpected' + rect + text, rect + text + rect]) {
+    store.seed('bad.svg', '<svg xmlns="http://www.w3.org/2000/svg"><g id="first"/>' +
+      '<g id="a" data-kind="box">' + children + '</g></svg>');
+    const expected = children === rect + text + rect ? /id already exists/ : /invalid box structure/;
+    await assert.rejects(run('read bad.svg'), expected);
+    assert.equal(session.document, before);
+    assert.equal(session.sourcePath, 'original.svg');
+    assert.deepEqual(session.historyState, history);
+  }
+  await run('redo');
+  assert.equal(session.document.find('original').transform.isIdentity, false);
 });
