@@ -1,0 +1,12 @@
+init
+create rect r 1 2 3 4
+save output.svg
+set r fill red
+tree
+undo
+tree
+redo
+stats
+save output.svg
+read output.svg
+tree

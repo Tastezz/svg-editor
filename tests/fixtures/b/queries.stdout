@@ -1,0 +1,18 @@
+svg-editor 0.1 — type 'help' for commands
+[DIR]  folder
+[FILE]  .hidden
+canvas 800x600 created
+(total 0, containers 0)
+g#a created
+svg (800x600) *
+└── g#a *
+(total 0, containers 1)
+[DIR]  folder
+[FILE]  .hidden
+svg (800x600) *
+└── g#a *
+undone: shape#a absent
+(total 0, containers 0)
+redone: g#a created
+svg (800x600) *
+└── g#a *
