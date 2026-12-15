@@ -4,6 +4,7 @@ import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { moduleResolve } from 'import-meta-resolve';
 import type { Registry } from '../application/Registry.js';
+import { RegistrationError } from '../application/RegistrationError.js';
 import type { Manifest, Plugin } from '../application/ports/Extensions.js';
 
 interface Entry {
@@ -18,13 +19,16 @@ export interface CodePlugin {
   options?: Record<string, unknown>;
 }
 
-function failureReason(error: unknown): string {
+function failureMessage(name: string, error: unknown): string {
+  let reason: string;
   try {
-    return String(error instanceof Error ? error.message : error).replace(/[\r\n]+/g,' ');
+    reason = String(error instanceof Error ? error.message : error).replace(/[\r\n]+/g,' ');
+    if (error instanceof RegistrationError) return reason;
   } catch {
     // Even inspecting a thrown value can fail (for example, a revoked proxy).
-    return 'unknown error';
+    reason = 'unknown error';
   }
+  return `plugin failed to activate: ${name} (${reason})`;
 }
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -122,8 +126,6 @@ export class PluginLoader {
   }
 
   private failed(name: string, error: unknown): void {
-    const message = failureReason(error);
-    const specific = /^(duplicate registration|plugin manifest mismatch): /.test(message);
-    this.report('error: ' + (specific ? message : `plugin failed to activate: ${name} (${message})`));
+    this.report('error: ' + failureMessage(name,error));
   }
 }

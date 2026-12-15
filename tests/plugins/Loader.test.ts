@@ -44,6 +44,37 @@ function host() {
   return {registry,loader,errors,dispatcher:createDispatcher(session,registry)};
 }
 
+test('only registry failures get duplicate or mismatch diagnostics in both assemblies', async t => {
+  const {path,fixture,config} = await setup(t);
+  const start = `export default {activate(ctx) {
+    const cmd = {syntax:'temp',document:false,run(){return 'temp'}};
+    ctx.register('commands','temp',cmd);`;
+  const entries = [
+    await fixture('real-duplicate',start + "ctx.register('commands','help',cmd);}}",['temp','help']),
+    await fixture('real-mismatch',start + '}}',['other']),
+    await fixture('fake-duplicate',start + "throw new Error('duplicate registration: unrelated');}}",['temp']),
+    await fixture('fake-mismatch',start + "throw new Error('plugin manifest mismatch: unrelated');}}",['temp']),
+    await fixture('good',echo,['echo'])
+  ];
+  const options = {message:'OK'};
+  const a = host(), b = host();
+  await config(entries.map(({manifest}) => ({module:'./' + manifest.name,options})));
+  await a.loader.loadCode(await Promise.all(entries.map(async ({manifest,file}) =>
+    ({manifest,plugin:(await import(pathToFileURL(file).href)).default,options}))));
+  await b.loader.loadConfig(path);
+  for (const {errors,registry,dispatcher} of [a,b]) {
+    assert.deepEqual(errors,[
+      'error: duplicate registration: commands/help',
+      'error: plugin manifest mismatch: real-mismatch (declared: commands/other, registered: commands/temp)',
+      'error: plugin failed to activate: fake-duplicate (duplicate registration: unrelated)',
+      'error: plugin failed to activate: fake-mismatch (plugin manifest mismatch: unrelated)'
+    ]);
+    assert.equal(registry.get('commands','temp'),undefined);
+    assert.match((await dispatcher.dispatch('help'))!,/^echo$/m);
+    assert.equal(await dispatcher.dispatch('echo'),'OK');
+  }
+});
+
 test('config resolves ESM import-only and conditional subpaths from its own directory', async t => {
   const {root,path,fixture,config} = await setup(t);
   const options = {message:'import branch'};

@@ -1,4 +1,5 @@
 import type { Category, Extensions, Manifest, Plugin, PluginContext } from './ports/Extensions.js';
+import { RegistrationError } from './RegistrationError.js';
 
 const categories: Category[] = ['commands', 'shapes', 'decorators', 'attributes'];
 const methods = { commands: ['run'], shapes: ['create','read'], decorators: ['label'], attributes: ['handles','apply'] };
@@ -37,7 +38,7 @@ export class Registry {
         try {
           check(category, name, value);
           const key = category + '/' + name;
-          if (pending.has(key) || this.get(category, name)) throw new Error('duplicate registration: ' + key);
+          if (pending.has(key) || this.get(category, name)) throw new RegistrationError('duplicate registration',key);
           pending.set(key, {category, name, value});
         } catch (error) {
           failure = error as Error;
@@ -50,7 +51,7 @@ export class Registry {
       if (failure) throw failure;
       // Another activation may have committed while an async plugin was pending.
       for (const {category, name} of pending.values()) {
-        if (this.get(category, name)) throw new Error('duplicate registration: ' + category + '/' + name);
+        if (this.get(category, name)) throw new RegistrationError('duplicate registration',category + '/' + name);
       }
       const declared = manifest.contributes === undefined ? {} : manifest.contributes;
       if (!declared || typeof declared !== 'object' || Array.isArray(declared)
@@ -64,7 +65,8 @@ export class Registry {
       }).sort();
       const actual = [...pending.keys()].sort();
       if (JSON.stringify(expected) !== JSON.stringify(actual)) {
-        throw new Error(`plugin manifest mismatch: ${manifest.name} (declared: ${expected.join(', ')}, registered: ${actual.join(', ')})`);
+        throw new RegistrationError('plugin manifest mismatch',
+          `${manifest.name} (declared: ${expected.join(', ')}, registered: ${actual.join(', ')})`);
       }
       for (const {category, name, value} of pending.values()) this.#entries.get(category)!.set(name, value);
       return () => {
