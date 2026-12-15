@@ -136,6 +136,8 @@ test('both full assemblies replay §6.1 B with identical stdout, stderr and SVG 
   const cwd = mkdtempSync(join(tmpdir(),'phase2-box-'));
   t.after(() => rmSync(cwd,{recursive:true,force:true}));
   const input = readFileSync('examples/flowchart-box.commands','utf8');
+  const expectedOutput = readFileSync('tests/fixtures/b/flowchart-box.stdout');
+  const expectedSvg = readFileSync('tests/fixtures/b/flowchart-box.svg');
   const file = join(cwd,'flowchart-box.svg');
   const results = [code,config].map(args => {
     const streams = cli(args,cwd,input);
@@ -143,6 +145,8 @@ test('both full assemblies replay §6.1 B with identical stdout, stderr and SVG 
     assert.equal(streams.stdout.toString().match(/\(box\) \*/g)?.length,2);
     const svg = readFileSync(file);
     assert.match(svg.toString(),/处理数据/);
+    assert.deepEqual(streams.stdout,expectedOutput);
+    assert.deepEqual(svg,expectedSvg);
     rmSync(file);
     return { ...streams,svg };
   });
