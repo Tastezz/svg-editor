@@ -17,6 +17,15 @@ export interface CodePlugin {
   options?: Record<string, unknown>;
 }
 
+function failureReason(error: unknown): string {
+  try {
+    return String(error instanceof Error ? error.message : error).replace(/[\r\n]+/g,' ');
+  } catch {
+    // Even inspecting a thrown value can fail (for example, a revoked proxy).
+    return 'unknown error';
+  }
+}
+
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
@@ -108,7 +117,7 @@ export class PluginLoader {
   }
 
   private failed(name: string, error: unknown): void {
-    const message = String(error instanceof Error ? error.message : error).replace(/[\r\n]+/g,' ');
+    const message = failureReason(error);
     const specific = /^(duplicate registration|plugin manifest mismatch): /.test(message);
     this.report('error: ' + (specific ? message : `plugin failed to activate: ${name} (${message})`));
   }

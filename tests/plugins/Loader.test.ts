@@ -124,3 +124,35 @@ test('two async activations cannot overwrite registrations; late registration an
   dispose();
   assert.equal(registry.get('commands','check'),command);
 });
+
+test('both loaders isolate thrown values, discard partial registrations and continue', async t => {
+  const {path,fixture,config} = await setup(t);
+  const cases = [
+    ["new Error('ordinary')", 'ordinary'],
+    ["'text failure'", 'text failure'],
+    ['null', 'null'],
+    ['Object.create(null)', 'unknown error'],
+    ["new Proxy({}, { getPrototypeOf() { throw 'nested'; } })", 'unknown error']
+  ] as const;
+  const entries = [];
+  for (const [index, [expression]] of cases.entries()) {
+    const source = `export default { activate(ctx) {
+      ctx.register('commands','partial',{syntax:'partial',document:false,run(){return ''}});
+      throw ${expression};
+    }};`;
+    entries.push(await fixture('fail' + index,source,['partial']));
+  }
+  entries.push(await fixture('good',echo,['echo']));
+  const options = {message:'still running'};
+  await config(entries.map(({manifest}) => ({module:'./' + manifest.name,options})));
+  const a = host(), b = host();
+  await a.loader.loadCode(await Promise.all(entries.map(async ({manifest,file}) =>
+    ({manifest,plugin:(await import(pathToFileURL(file).href)).default,options}))));
+  await b.loader.loadConfig(path);
+  for (const {registry,dispatcher,errors} of [a,b]) {
+    assert.deepEqual(errors,cases.map(([,reason],i) => `error: plugin failed to activate: fail${i} (${reason})`));
+    assert.equal(registry.get('commands','partial'),undefined);
+    assert.equal(await dispatcher.dispatch('echo'),'still running');
+    assert.ok(registry.get('commands','help'));
+  }
+});
