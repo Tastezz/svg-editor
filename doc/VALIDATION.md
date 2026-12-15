@@ -17,7 +17,7 @@ node --test "dist/tests/plugins/box/*.test.js"
 
 AI 辅助开发中的修正：首次失败读入测试误将 save 路径视为 read 来源，改为先读回原文件再检查失败后的文档、来源和 redo。属性测试改用完整撤销反馈断言，兼容分派器的可空返回类型。
 
-C 独立阶段以替身验证顺序，后续联合测试已覆盖真实标签和双装配。move/undo 沿用框架反馈，不宣称与示例逐字一致。解组已拒绝，框架仍报告 `cannot ungroup: <id>` 。本次提供的课程正文要求拒绝解组，未指定额外的错误字样。以下 Phase 1 记录不作为本轮浏览器或交互终端复验。
+C 独立阶段以替身验证顺序，后续联合测试已覆盖真实标签和双装配。move/undo 沿用框架反馈，不宣称与示例逐字一致。Phase 2 §4 引用的 [Phase 1 §4.4](requirements/phase_cli_1.md) 明确规定复合图形解组错误。P1 修正后，两种入口执行 `ungroup n1` 时均输出 `error: cannot ungroup composite shape: n1`。测试核对完整 stderr、文档与历史不变以及普通嵌套组仍可解组。以下 Phase 1 记录不作为本轮浏览器或交互终端复验。
 
 ## Phase 1
 

@@ -37,7 +37,7 @@ test('required components can change z-order but cannot leave their box', () => 
   assert.throws(() => outer.insert(outer.caption, -1), /invalid child index/);
   assert.throws(() => document.delete(outer.caption.id), /cannot detach/);
   assert.throws(() => document.addTo('inner', outer.rectangle.id), /cannot detach/);
-  assert.throws(() => document.ungroup('inner'), /cannot ungroup/);
+  assert.throws(() => document.ungroup('inner'), { message: 'cannot ungroup composite shape: inner' });
   document.delete('inner');
   assert.equal(document.size, 3);
   document.validate();

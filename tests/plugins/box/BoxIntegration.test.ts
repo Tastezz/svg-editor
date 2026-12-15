@@ -70,11 +70,26 @@ test('protected children cannot be stolen even after a partial group edit', asyn
   const before = session.document.toElement();
   const history = session.historyState;
   for (const command of ['delete n-label', 'addto outside n-rect', 'group stolen outside n-label', 'ungroup n']) {
-    await assert.rejects(run(command), /cannot detach box component|cannot ungroup/);
+    const message = command === 'ungroup n' ? 'cannot ungroup composite shape: n'
+      : 'cannot detach box component: ' + command.split(' ').at(-1);
+    await assert.rejects(run(command), { message });
     assert.deepEqual(session.document.toElement(), before);
     assert.deepEqual(session.historyState, history);
     session.document.validate();
   }
   await run('redo');
   assert.equal(session.document.find('n').transform.isIdentity, false);
+});
+
+test('both assemblies refuse composite ungroup but still ungroup nested ordinary groups', () => {
+  const input = ['init','create g outer','create g inner in outer',
+    'create box n1 0 0 80 60 "title" in inner','ungroup n1','ungroup inner','stats','tree',''].join('\n');
+  for (const args of [['dist/src/host/b-cli.js'], ['dist/src/main.js','--config','plugins.config.json']]) {
+    const result = spawnSync(process.execPath, args, {input,encoding:'utf8'});
+    assert.equal(result.status,0);
+    assert.equal(result.stderr,'error: cannot ungroup composite shape: n1\n');
+    assert.match(result.stdout,/^g#inner ungrouped$/m);
+    assert.match(result.stdout,/^rect: 1  text: 1  \(total 2, containers 2\)$/m);
+    assert.match(result.stdout,/g#n1 \(box\) \*/);
+  }
 });
