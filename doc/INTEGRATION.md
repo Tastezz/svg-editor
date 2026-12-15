@@ -1,6 +1,6 @@
 # Phase 2 CLI 三方联合验收
 
-2026-12-15，Windows，Node 24.22.3，npm 11.20.0。验证对象为集成分支 integration/phase2-final 的运行代码 2b51991。这里报告本地候选结果，尚未创建 p2。使用的 Node 符合 engines，和 .node-version 24.20.0 及 packageManager npm 11.19.0 存在小版本差异。
+2026-12-15，Windows，Node 24.22.3，npm 11.20.0。第二轮复审基于 integration/phase2-final 的 67fc094，生产代码与 6a323a1 一致。以下区分历史节点与本轮候选结果，尚未创建 p2。使用的 Node 符合 engines，和 .node-version 24.20.0 及 packageManager npm 11.19.0 存在小版本差异。
 
 ## 复现
 
@@ -57,6 +57,8 @@ svg (800x600) *
 | 合入 B，00f4e71 | 96 | 三方原有测试完整保留 |
 | 四包联合，2b51991 | 102 | 新增 6 项，0 失败、0 跳过，类型检查与 64 个源码文件的架构检查通过 |
 | Git 导出复现 | 102 | git archive 导出 2b51991，独立 npm ci，全部通过。npm run demo 保存 8 个元素 |
+| P1，6a323a1 | 107 | 特殊抛出值、解组错误全文、ESM 条件导出和类型化错误分类 |
+| 第二轮，67fc094 | 109 | 原 107 项按名保留，增加路径与降级编辑测试，强化 B 会话。0 失败、0 跳过，类型检查和 65 个源码文件的架构检查通过 |
 
 各阶段为累计数。框架测试覆盖四种加载失败、清单不匹配、重复注册、回滚、卸载重载及异步激活竞争。Phase 1 的 assignment-session 和 flowchart 通过空代码集合与空配置对照 final 固定样本的 stdout、stderr 和保存文件。未重新执行 VS Code 图形界面验收，保留主线的原始证据。
 
@@ -67,6 +69,12 @@ svg (800x600) *
 3. 新节点、编辑、删除、子节点重排、保存、撤销、重做和重新读取验证星号。祖先随子树变化，撤销回保存点消星，类型标签保留。禁用任一包时两入口得到相同的输出和错误。
 4. 在固定真实目录中验证启动前后查询、隐藏项和顺序。保存读回测试用内存 SVG 存储保持目录不变。另用真实缺失路径验证 REPL 错误及后续 undo/redo。子进程输出捕获在内存，避免日志污染目录。
 5. [课程 §6.1 B 会话](../examples/flowchart-box.commands) 以相同输入、cwd、顺序和空 options 分别运行。两次退出码为 0，stdout、stderr、flowchart-box.svg 原始字节相同。每轮读取输出后清除测试生成的 SVG，以恢复空目录。C 单包测试另行读回文件核对 8 个元素、标题和颜色。新命令会话有[独立输入及预期文件](../tests/fixtures/b/)。
+
+## B 版会话的判据
+
+Phase 1 §2 将成功反馈定义为结果摘要，§4.2 与 §4.4 则列明错误契约。Phase 2 §4 要求复现 §6.1 B，§6 明确要求两入口逐字节一致和关闭扩展后对照 final。我们按这些条款区分功能、错误全文及示例措辞，未找到要求所有成功摘要逐字复制示例的条款。这是项目的验收解释，未经教师另行确认。
+
+移动时以 SVG 容器名 g#n2 和矩阵描述变换，undo move 显示恢复后的父组和位置，undo label 带 undone: 前缀。创建及属性处理使用 box#n2，树行显示 g#n2 (box)，未保存时再追加星号。两入口除互比外，各自对照[固定 stdout](../tests/fixtures/b/flowchart-box.stdout)、空 stderr 和[固定 SVG](../tests/fixtures/b/flowchart-box.svg)。固定文件是项目回归样本。另由单包测试读回检查节点顺序、矩形颜色、标题、位置及移动已撤销。
 
 ## Git 与开闭原则
 
@@ -81,7 +89,11 @@ svg (800x600) *
 | d4015a9 | 仅改 src/host/b-cli.ts 及测试 | 代码方式接入已存在的 box |
 | 2b51991 | 仅改 plugins.config.json 并新增测试 | 配置方式接入已存在的 box |
 
-上述九个提交的 src/domain、application、cli、infrastructure、plugins/shapes、main.ts 和 host/PluginLoader.ts 均已检查路径存在且无差异。相对于 A 的 3dc121e，src 下只新增四包和一个组合根。测试、文档及指标生成器不参与运行。历史反映分步开发，没有重写成两个从同一父提交出发的演示分支。
+上述九个提交的 src/domain、application、cli、infrastructure、plugins/shapes、main.ts 和 host/PluginLoader.ts 均已检查路径存在且无差异。比较 3dc121e 到 2b51991，src 只新增四包和一个组合根，共 18 个文件。测试、文档及指标生成器不参与运行。历史反映分步开发，没有重写成两个从同一父提交出发的演示分支。
+
+第二轮区分了接入和后续修复。c55034d 到 6a323a1 的生产变更包括 a6d2885 的异常隔离、3a820fa 的通用解组消息、a87ee7c 的包解析和 6a323a1 的注册错误类型。它们确实修改了领域、应用及加载器，不能将 3dc121e 到当前 HEAD 描述为内核零差异。四包和公开扩展契约未随修复改变。
+
+Phase 2 §6 的清单示例将 shapes/box、attributes/box-attributes、decorators/box-type-label 放在一个包中。这里按包界定“既有插件”，类型标签和星号互不依赖，但类型标签随 box 包启停。§5 要求的渲染器与内核零差异已核实。若另要求两个提交各自新增同一个包和装配，现有分步历史不能单独证明。可另做从同一基线出发的补充演示，标明演示日期和用途，不替代原提交。
 
 ```powershell
 git diff --name-status 3dc121e 2b51991 -- src
@@ -99,8 +111,10 @@ foreach ($c in '70498a2','c81bf7b','2f2f0e9','ea55b88','70312a2','9fad720','8147
 
 ## 指标、AI 协作及发布边界
 
-[指标表](../docs/metrics/README.md) 由 [脚本](../scripts/metrics.mjs) 执行 `npm run metrics -- final 2b51991` 生成。脚本从 Git 对象读取源码，按 TypeScript AST 计算复杂度。本次补全新增模块职责，不改变计算口径。候选结果不能冒充已打标结果，发布后以 `npm run metrics -- final p2` 复核。
+[候选指标](../docs/metrics/README.md) 由[脚本](../scripts/metrics.mjs)执行 `npm run metrics -- final 67fc094b6df39e26d81ad43d2a5b8766591a93fc` 生成。脚本从 Git 对象读取源码，按 TypeScript AST 计算复杂度。此次补全 RegistrationError 的职责，未改变计算口径。
+
+发布时先在合并后的 main 确认三方历史、回归和所有交付材料。以冻结源码提交 S 重算 final → S，将结果和文档提交为 R，再检查 R 与 S 的全部计量源码相同，并在 R 上复跑测试。只有获授权且远端已含 R 和交付材料后，才在 R 创建 p2。用独立副本执行 `npm run metrics -- final p2`，核对各文件和汇总，保留含正式标签哈希的复核结果作为发布附件。生成文件无法预写包含它自身的提交哈希。若计量源码发生变化，先重新冻结、生成和验证，不移动发布标签。
 
 AI 审查发现 B 尚未提交，用户确认提交身份及推送范围后先分步推送并核对远端哈希。核查历史发现 C 已含 A，因此无需重复应用框架。比对指南与架构检查后，将静态导入放在 host 组合根，保留 main --code 的空集合。用真实 Box、故障注入、字节对比和独立导出复跑检查建议。未声称完成人工评审、主线发布或最终标签。
 
-后续 P1 复核发现本报告原先遗漏了 Phase 2 §4 引用的 Phase 1 §4.4。复合图形必须输出 `error: cannot ungroup composite shape: <id>`。修正位于 SvgDocument.ungroup 的通用 canUngroup 分支，独立于此前的插件接入提交。上表 102 项和指标仍对应原候选版本，修复后需重新验收。
+后续 P1 复核发现本报告原先遗漏了 Phase 2 §4 引用的 Phase 1 §4.4。复合图形必须输出 `error: cannot ungroup composite shape: <id>`。修正位于 SvgDocument.ungroup 的通用 canUngroup 分支，独立于此前的插件接入提交。第二轮用两个入口复核全文及历史保护，见[验证记录](VALIDATION.md)。

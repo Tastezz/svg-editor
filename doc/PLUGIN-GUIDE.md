@@ -4,6 +4,8 @@
 
 ## 先跑一个最小命令
 
+配置中的路径相对配置文件解析，也支持绝对文件路径和 file URL。包名使用 ESM 条件，支持 `exports.import` 及带作用域的导出子路径。配置引用尚未安装的包与已加载插件缺少内部依赖使用不同错误消息。见[解析决策](PHASE2.md#adr-5--配置目录与-esm-包名)。
+
 以 src/plugins/count-demo/ 为例，下面的 index.ts 和 package.json 可以验证注册、help 和查询文档。示例只返回元素总数。B 的 stats 还要按深度优先顺序分类计数。
 
 ```ts
