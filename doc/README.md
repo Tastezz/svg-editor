@@ -2,6 +2,8 @@
 
 ## Phase 2 CLI 框架
 
+[B 部分命令与树标签插件、适配器设计和验收证据](B-PLUGINS.md)
+
 [扩展点清单、装配、配置、ADR 和验证记录](PHASE2.md) · [B、C 接入指南](PLUGIN-GUIDE.md) · [框架阶段指标](../docs/metrics/README.md)
 
 [重构前 PlantUML](architecture.puml) · [重构后 PlantUML](phase2.puml)
