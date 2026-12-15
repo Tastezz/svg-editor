@@ -123,6 +123,7 @@ export class SvgDocument {
 
   ungroup(id: string): void {
     const group = this.find(id).asContainer(), parent = group.parent!;
+    if (!group.canUngroup) throw new Error('cannot ungroup composite shape: ' + id);
     if (parent.isRoot) throw new Error(`cannot ungroup top-level container: ${id}`);
     const children = group.children, index = parent.indexOf(group);
     const transforms = children.map(shape => shape.relativeTransformTo(parent));

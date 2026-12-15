@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EditorSession } from '../../src/application/EditorSession.js';
-import { ShapeFactory } from '../../src/application/factories/ShapeFactory.js';
+import { createFactory } from '../../src/host/assemble.js';
 import { CreateCommand } from '../../src/application/commands/CreateCommand.js';
 import { DeleteCommand } from '../../src/application/commands/DeleteCommand.js';
 import { MoveCommand } from '../../src/application/commands/MoveCommand.js';
@@ -15,7 +15,7 @@ import { SvgCodec } from '../../src/infrastructure/svg/SvgCodec.js';
 import { MemoryDocumentStore } from '../support/MemoryDocumentStore.js';
 
 test('deterministic mixed edits preserve invariants, SVG semantics and complete undo/redo history', () => {
-  const factory = new ShapeFactory(), codec = new SvgCodec(factory), session = new EditorSession(new MemoryDocumentStore(),codec);
+  const factory = createFactory(), codec = new SvgCodec(factory), session = new EditorSession(new MemoryDocumentStore(),codec);
   session.init(); const states = [session.document.toElement()]; let seed = 92341, successful = 0, rejected = 0;
   const random = (maximum: number) => {seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%maximum;};
   const walk = (shape: Shape): Shape[] => [shape,...shape.children.flatMap(walk)];

@@ -1,14 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EditorSession } from '../../src/application/EditorSession.js';
-import { ShapeFactory } from '../../src/application/factories/ShapeFactory.js';
-import { CommandDispatcher } from '../../src/cli/CommandDispatcher.js';
+import { createDispatcher } from '../../src/host/assemble.js';
 import { MemoryDocumentStore } from '../support/MemoryDocumentStore.js';
 import { MemoryDocumentCodec } from '../support/MemoryDocumentCodec.js';
 
 test('Phase 1 error messages match the assignment contract verbatim', async () => {
   const store = new MemoryDocumentStore(), session = new EditorSession(store,new MemoryDocumentCodec());
-  const dispatcher = new CommandDispatcher(session,new ShapeFactory());
+  const dispatcher = createDispatcher(session);
   const fails = async (line: string, message: string) => assert.rejects(dispatcher.dispatch(line),{message});
   await fails('move r1 1 2',"no document. use 'init' or 'read' first");
   await dispatcher.dispatch('init'); await dispatcher.dispatch('create rect r1 0 0 1 1');

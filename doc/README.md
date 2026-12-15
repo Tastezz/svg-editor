@@ -1,3 +1,30 @@
+# Lab1 SVG 编辑器
+
+## Phase 2 CLI 插件与联合验收
+
+在仓库根目录使用 Node 24，执行 `npm ci`、`npm run build`。运行 `node dist/src/host/b-cli.js` 使用代码装配，或运行 `node dist/src/main.js --config plugins.config.json` 使用配置装配。两者都加载 stats、dir、box、modified-star。执行 `npm run typecheck`、`npm run check:architecture`、`npm test` 复核。见[联合验收、示例和提交差异](INTEGRATION.md)。
+
+| 扩展接口 | 调用点 | 实现 |
+|---|---|---|
+| ShapeProvider | ShapeFactory.create / fromSvg | 六种内置图形和 BoxProvider |
+| Command | CommandDispatcher.dispatch | 原有命令、StatsCommand、DirCommand |
+| AttributeHandler | SetCommand.apply | BoxAttributeHandler 将 fill、label 转发给子部件 |
+| TreeDecorator | TreeRenderer.render | BoxTreeDecorator 和 ModifiedStar 依次追加标签 |
+
+根配置示例为 `{"plugins":[{"module":"./dist/src/plugins/box","enabled":true,"options":{}}]}`。模块路径相对配置文件，按数组顺序加载。清单与实际注册不符时回滚本包。属性编辑在草稿中执行，成功才写入一次历史。缺少 box 提供器时按普通组读回，已安装但结构损坏则拒绝读入。新节点和发生变化的祖先标星，撤销回保存点消星。同一行按注册顺序显示 `(box) *`。
+
+目录适配器中，客户端 DirCommand 依赖目标接口 DirectoryReader。NodeDirectoryReader 将被适配者 Node.js readdir 返回的目录项转换为只读记录。测试用 FakeDirectoryReader 替换真实适配器。输入 `dir` 可在初始化前查看启动目录。执行 `init`、`create box n1 120 100 160 60 "开始"`、`stats` 会输出 `rect: 1  text: 1  (total 2, containers 1)`。
+
+[B 部分命令与树标签插件、适配器设计和验收证据](B-PLUGINS.md)
+
+[扩展点清单、装配、配置、ADR 和验证记录](PHASE2.md) · [B、C 接入指南](PLUGIN-GUIDE.md) · [集成候选提交指标](../docs/metrics/README.md)
+
+[重构前 PlantUML](architecture.puml) · [重构后 PlantUML](phase2.puml)
+
+[Box 复合图形插件](PHASE2.md#box) 已加入两种完整装配。[使用示例](QUICKSTART.md#box) · [专项验证](VALIDATION.md#box)
+
+以下为 final 标签对应的 Phase 1 报告。
+
 # Lab1 Phase 1：SVG 编辑器（CLI）
 
 仓库：[Tastezz/svg-editor](https://github.com/Tastezz/svg-editor)。

@@ -1,5 +1,35 @@
 # 使用指南
 
+Phase 2 的启动参数和插件接入见 [框架说明](PHASE2.md) 与 [最小示例](PLUGIN-GUIDE.md)。
+
+## Box
+
+> **关闭 box 插件后编辑文件时，请用 `save edited.svg` 另存并保留原件。** 降级的普通组仍带 `data-kind="box"`，但不会保护矩形和标题。删除或移走其中任一必要部件再保存，重新启用插件时会报 `error: invalid box structure: <id>`，并保留当前文档和历史。此时可关闭插件重读副本或恢复完整原件。省略文件名的 `save` 会写回读入路径。
+
+在项目根目录用 Node 24 执行 `npm ci`、`npm run build`，再运行：
+
+```sh
+node dist/src/main.js --config examples/box.config.json
+```
+
+输入以下命令。本例只启用 box，默认根配置另含 stats、dir 和 modified-star；[示例配置](../examples/box.config.json) 中的插件路径相对于配置文件解析。
+
+```text
+init 800 600
+create g flowchart
+create box n1 120 100 160 60 "开始" in flowchart
+set n1 fill #f5a623
+set n1 label "处理数据"
+undo
+tree
+save sample-box.svg
+read sample-box.svg
+```
+
+撤销标题修改后，树中应看到 `g#n1 (box)`、橙色的 `n1-rect` 和标题为“开始”的 `n1-label`。可在 box 内继续创建图形。必要部件可以同级调序，但不能单独删除、移出或重新编组；删除整个 box 则可一次撤销。未加载插件时读入已保存的 box 将得到普通分组。
+
+完整的 §6.1 版本 B 输入见 [flowchart-box.commands](../examples/flowchart-box.commands)。自动回放使用独立临时目录，不覆盖当前目录的同名 SVG。
+
 ## 安装与示例
 
 需要 Node.js 24 和 npm 11.19.0。在项目根目录运行：

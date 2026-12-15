@@ -5,6 +5,8 @@ import type { DocumentStore } from './ports/DocumentStore.js';
 import type { DocumentCodec } from './ports/DocumentCodec.js';
 
 export class EditorSession {
+  #saved: ReturnType<SvgDocument["toElement"]> | undefined;
+  get saved() { return this.#saved; }
   #document: SvgDocument | null = null;
   #sourcePath: string | null = null;
   readonly #history = new CommandHistory();
@@ -18,6 +20,7 @@ export class EditorSession {
 
   init(width = 800, height = 600): string {
     const document = new SvgDocument(width,height);
+    this.#saved = document.toElement();
     this.#document = document; this.#sourcePath = null; this.#history.barrier();
     return `canvas ${width}x${height} created`;
   }
@@ -47,6 +50,7 @@ export class EditorSession {
     try { content = await this.store.read(path); }
     catch { throw new Error(`cannot read file: ${path}`); }
     const decoded = this.codec.decode(content); decoded.document.validate();
+    this.#saved = decoded.document.toElement();
     this.#document = decoded.document; this.#sourcePath = path; this.#history.barrier();
     return [...decoded.warnings,`read ${path} (${decoded.document.size} elements)`].join('\n');
   }
@@ -57,6 +61,7 @@ export class EditorSession {
     const content = this.codec.encode(document);
     try { await this.store.write(target,content); }
     catch { throw new Error(`cannot write file: ${target}`); }
+    this.#saved = document.toElement();
     this.#history.barrier(); return `saved to ${target} (${document.size} elements)`;
   }
 }
