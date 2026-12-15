@@ -3,6 +3,7 @@
   "type": "module",
   "main": "index.js",
   "contributes": {
-    "shapes": ["box"]
+    "shapes": ["box"],
+    "attributes": ["box-attributes"]
   }
 }
