@@ -5,6 +5,42 @@ import { Box } from '../../../src/plugins/box/Box.js';
 import { BoxProvider } from '../../../src/plugins/box/BoxProvider.js';
 import { setup } from './setup.js';
 
+test('editing a downgraded group preserves metadata and a failed strict reload preserves history', async () => {
+  const first = await setup();
+  await first.run('create box n1 0 0 80 60 "title"');
+  await first.run('save original.svg');
+  const original = await first.store.read('original.svg');
+  first.unload();
+  await first.run('read original.svg');
+  assert.ok(!(first.session.document.find('n1') instanceof Box));
+  await first.run('delete n1-label');
+  await first.run('save changed.svg');
+  const edited = await first.store.read('changed.svg');
+  assert.equal(await first.store.read('original.svg'),original);
+  assert.match(edited,/data-kind="box"/);
+  assert.match(edited,/id="n1-rect"/);
+  assert.doesNotMatch(edited,/n1-label/);
+
+  const {store,session,run} = await setup();
+  store.seed('original.svg',original);
+  store.seed('changed.svg',edited);
+  await run('read original.svg');
+  await run('set n1 fill red');
+  await run('set n1 label "redo"');
+  await run('undo');
+  const before = session.document.toElement(), history = session.historyState, saved = session.saved;
+  await assert.rejects(run('read changed.svg'),{message:'invalid box structure: n1'});
+  assert.deepEqual(session.document.toElement(),before);
+  assert.deepEqual(session.historyState,history);
+  assert.equal(session.sourcePath,'original.svg');
+  assert.equal(session.saved,saved);
+  await run('redo');
+  assert.equal(session.document.find('n1-label').textContent,'redo');
+  await run('undo');
+  await run('undo');
+  assert.deepEqual(session.document.toElement(),saved);
+});
+
 test('provider builds the template independently and rejects invalid arguments', () => {
   const provider = new BoxProvider();
   const node = provider.create('n1', ['120', '100', '160', '60', '开始']);

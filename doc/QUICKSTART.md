@@ -4,6 +4,8 @@ Phase 2 的启动参数和插件接入见 [框架说明](PHASE2.md) 与 [最小�
 
 ## Box
 
+> **关闭 box 插件后编辑文件时，请用 `save edited.svg` 另存并保留原件。** 降级的普通组仍带 `data-kind="box"`，但不会保护矩形和标题。删除或移走其中任一必要部件再保存，重新启用插件时会报 `error: invalid box structure: <id>`，并保留当前文档和历史。此时可关闭插件重读副本或恢复完整原件。省略文件名的 `save` 会写回读入路径。
+
 在项目根目录用 Node 24 执行 `npm ci`、`npm run build`，再运行：
 
 ```sh
