@@ -4,6 +4,7 @@
   "main": "index.js",
   "contributes": {
     "shapes": ["box"],
-    "attributes": ["box-attributes"]
+    "attributes": ["box-attributes"],
+    "decorators": ["box-type-label"]
   }
 }
