@@ -44,6 +44,41 @@ function host() {
   return {registry,loader,errors,dispatcher:createDispatcher(session,registry)};
 }
 
+test('config resolves ESM import-only and conditional subpaths from its own directory', async t => {
+  const {root,path,fixture,config} = await setup(t);
+  const options = {message:'import branch'};
+  for (const [name,subpath] of [['import-only',''],['@sample/dual','/feature']] as const) {
+    const {manifest,file} = await fixture(name,echo,['echo'],true);
+    const exports = subpath
+      ? {'./feature':{require:'./wrong.cjs',import:'./index.js'}}
+      : {import:'./index.js'};
+    await writeFile(join(root,'node_modules',name,'package.json'), JSON.stringify({...manifest,exports}));
+    await config([{module:name + subpath,options}]);
+    const a = host(), b = host();
+    await a.loader.loadCode([{manifest,plugin:(await import(pathToFileURL(file).href)).default,options}]);
+    await b.loader.loadConfig(path);
+    assert.deepEqual([...a.errors,...b.errors],[]);
+    assert.equal(await b.dispatcher.dispatch('echo'),options.message);
+    assert.equal(await a.dispatcher.dispatch('help'),await b.dispatcher.dispatch('help'));
+  }
+});
+
+test('a missing package differs from a missing ESM dependency and later relative plugins run', async t => {
+  const {root,path,fixture,config} = await setup(t);
+  const {manifest} = await fixture('broken-esm',"import './absent.js';" + echo,['echo'],true);
+  await writeFile(join(root,'node_modules','broken-esm','package.json'),
+    JSON.stringify({...manifest,exports:{import:'./index.js'}}));
+  await fixture('relative',echo,['echo']);
+  await config([{module:'missing-package-lab1'},{module:'broken-esm'},
+    {module:'./relative',options:{message:'loaded after failure'}}]);
+  const {loader,dispatcher,errors} = host();
+  await loader.loadConfig(path);
+  assert.equal(errors.length,2);
+  assert.equal(errors[0],'error: plugin not found: missing-package-lab1');
+  assert.match(errors[1]!,/^error: plugin failed to activate: broken-esm \(.*absent\.js/);
+  assert.equal(await dispatcher.dispatch('echo'),'loaded after failure');
+});
+
 test('code and config load the same class, options, help and output bytes', async t => {
   const {path,fixture,config} = await setup(t);
   const {manifest,file} = await fixture('example',echo,['echo'],true);

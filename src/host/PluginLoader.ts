@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { moduleResolve } from 'import-meta-resolve';
 import type { Registry } from '../application/Registry.js';
 import type { Manifest, Plugin } from '../application/ports/Extensions.js';
 
@@ -79,14 +80,18 @@ export class PluginLoader {
       return;
     }
 
-    const resolver = createRequire(path);
+    const parent = pathToFileURL(path);
+    const paths = createRequire(parent);
     for (const entry of entries) {
       if (entry.enabled === false) continue;
       let file: string;
       try {
-        file = resolver.resolve(entry.module);
+        // Keep directory/main lookup for paths, but select ESM exports for package names.
+        const isPath = isAbsolute(entry.module) || /^\.{1,2}([/\\]|$)/.test(entry.module);
+        file = isPath ? paths.resolve(entry.module) : fileURLToPath(moduleResolve(entry.module,parent));
       } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === 'MODULE_NOT_FOUND') {
+        const code = (error as NodeJS.ErrnoException).code;
+        if (code === 'MODULE_NOT_FOUND' || code === 'ERR_MODULE_NOT_FOUND') {
           this.report('error: plugin not found: ' + entry.module);
         } else this.failed(entry.module,error);
         continue;

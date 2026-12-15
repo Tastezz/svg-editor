@@ -25,7 +25,7 @@ Node 24 下先执行 npm ci 和 npm run build。默认启用原有命令和图�
 }
 ```
 
-plugins 必须是数组。module 是非空字符串，enabled 可省略且默认启用，options 是传入 activate 第二个参数的对象，默认值为 {}。PluginLoader 先检查完整结构，结构或 JSON 无效时输出 `error: invalid plugin config`，仅保留默认能力。按数组顺序逐项执行，禁用项跳过解析。配置路径传给 Node createRequire，按其 resolve 规则解析目录、文件和包，相对路径基于配置所在目录。推荐 ESM 包使用 type=module 和 main=index.js。运行时动态导入解析出的文件，取最近的 package.json 作为清单。代码装配由组合根直接传入实现与同一份清单。两种方式均经 PluginLoader.activate 和 Registry.install。
+plugins 必须是数组。module 是非空字符串，enabled 可省略且默认启用，options 是传入 activate 第二个参数的对象，默认值为 {}。PluginLoader 先检查完整结构，结构或 JSON 无效时输出 `error: invalid plugin config`，仅保留默认能力。按数组顺序逐项执行，禁用项跳过解析。相对路径以配置文件所在目录为基准，路径入口通过 createRequire 保留文件、目录及 main 解析。包名与子路径使用 import-meta-resolve 的 moduleResolve，以配置文件 URL 为父级，按 ESM import 条件解析 exports。仅入口解析阶段的模块缺失报告 plugin not found，插件内部依赖失败报告 plugin failed to activate。推荐 ESM 包使用 type=module 和 main=index.js。运行时动态导入解析出的文件，取最近的 package.json 作为清单。代码装配由组合根直接传入实现与同一份清单。两种方式均经 PluginLoader.activate 和 Registry.install。
 
 ## 扩展点清单
 
