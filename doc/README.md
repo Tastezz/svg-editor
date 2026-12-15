@@ -6,6 +6,8 @@
 
 [重构前 PlantUML](architecture.puml) · [重构后 PlantUML](phase2.puml)
 
+C 已实现可选的 [Box 复合图形插件](PHASE2.md#box)：通过图形提供器、属性处理器和树装饰器接入，不改变默认装配。[使用示例](QUICKSTART.md#box) · [专项验证](VALIDATION.md#box)
+
 以下为 final 标签对应的 Phase 1 报告。
 
 # Lab1 Phase 1：SVG 编辑器（CLI）

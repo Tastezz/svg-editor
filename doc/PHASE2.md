@@ -65,7 +65,29 @@ ShapeFactory.fromSvg 以 data-kind 查找特化提供器，同时要求 svgTag �
 
 建议 B 按内容相对最近一次成功保存或读入判断变化。init 建立空画布基准。新节点立即标记，祖先随子树内容变化，撤销回保存点后消失。EditorSession 仅保存通用基准，标签状态由各装饰器实例维护。渲染器按实际注册顺序拼接非空结果，每项前一个空格。标签策略已用测试装饰器验证，实际插件由 B、C 接入。
 
-## 验证与 AI 协作记录
+## Box
+
+[插件包](../src/plugins/box/) 在一次激活中声明和注册三个扩展，不更改共享入口、内核或既有插件：
+
+| 注册项 | 行为 |
+|---|---|
+| shapes / box | BoxProvider 接收四个数值和标题，构造完整子树。矩形默认填充 #4a90d9，标题起点为 (x+20, y+h/2+5)，是创建模板而非字体测量或持续布局。 |
+| attributes / box-attributes | BoxAttributeHandler 只匹配 Box 的 fill 和 label，分别调用矩形的 fill 和文本的 text setter，并返回执行与恢复摘要。按 ADR 2 在草稿中执行，每条 set 只记一次历史；未命中走原属性路径。 |
+| decorators / box-type-label | BoxTreeDecorator 只给非根的带 box 标记的 g 返回 (box)。Box 摘要不展示 data-kind，但保留样式与变换。标签由渲染器按注册顺序拼接，先注册 box 再注册星号时显示 (box) *。 |
+
+### ADR C1 · 必要部件与克隆
+
+Box 继承 Group。用直接子节点的派生 ID 和类型确定 `<id>-rect`（Rect）与 `<id>-label`（Text），不依赖数组下标。保留额外子树。文档挂接前检查整棵子树的 ID 冲突。禁止解组和拆走必要部件；同一容器内 insert 仅在重排对应节点期间允许 remove，结束或抛错都解除该例外。整棵删除不拆分子树。
+
+历史快照调用 clone，不能继承返回普通 Group 的实现。Box 逐个深拷贝子节点，按原顺序重建并重新绑定必要部件，再复制样式和变换。撤销、重做后的属性处理仍能识别 Box。
+
+### ADR C2 · 读回边界
+
+沿用 ADR 3。保存为带 `data-kind="box"` 的 g。已安装时接收递归解码的子节点，不用创建模板覆盖用户数据；缺件、错名、错类型或容器含直接非空文本均拒绝整个读入。重复 ID 由 SVG 解码器拒绝。没有插件则按 g 保留元数据及子树，不提供部件保护或属性转发。注销只移除注册项，不转换已打开文档的实例。
+
+验证结果和未完成的联合验收见 [Box 验证](VALIDATION.md#box)。
+
+## 框架节点验证与 AI 协作记录
 
 - Windows、Node 24.24.0。基线 55 项中 54 项通过，一项创建文件符号链接被系统拒绝。检查后将普通文件替换拆为独立用例，仅在 Windows 创建链接返回 EPERM 时跳过链接测试。重构后 npm test 共 66 项，65 项通过、1 项跳过。类型检查、50 个源文件的架构检查与流程图 demo 通过。
 - tests/fixtures/final 的标准输出、标准错误和 SVG 从原始 final 编译结果生成。tests/integration/Compatibility.test.ts 在独立临时目录用两种装配重放基础会话和流程图 A，逐字节比较三类输出。tests/plugins/Loader.test.ts 验证包名、相对路径、四类失败、重复、回滚、重载和并发。
