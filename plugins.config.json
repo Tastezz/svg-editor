@@ -1,1 +1,7 @@
-{ "plugins": [] }
+{
+  "plugins": [
+    { "module": "./dist/src/plugins/stats" },
+    { "module": "./dist/src/plugins/dir" },
+    { "module": "./dist/src/plugins/modified-star" }
+  ]
+}

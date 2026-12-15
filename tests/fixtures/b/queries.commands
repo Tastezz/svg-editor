@@ -1,0 +1,15 @@
+dir
+stats
+init
+stats
+create g a
+tree
+stats
+dir
+tree
+stats extra
+dir extra
+undo
+stats
+redo
+tree
