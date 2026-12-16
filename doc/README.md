@@ -262,6 +262,8 @@ Explorer 文件项在增加徽标后仍表示同一个资源，这是与经典 D
 
 ## Phase 2 第三部分 · dsh 项目便签与待办管理
 
+[第三部分答辩问答与两分钟演示](DSH.md) · [插件架构图与源码分析](https://github.com/miaomeng1/dsh-sticky-notes/blob/main/DESIGN.md)
+
 在多个项目和智能体会话之间切换时，开发者可以在 DeepSeek Harness 的便签面板中按项目记录设计决策、跟踪待办，并通过搜索找回已完成的任务。
 
 - [独立源码仓库与测试](https://github.com/miaomeng1/dsh-sticky-notes) · [npm 安装包](https://www.npmjs.com/package/@miaomeng1/dsh-sticky-notes) · [面板截图](https://github.com/miaomeng1/dsh-sticky-notes/blob/main/demo/board.png)
@@ -279,13 +281,13 @@ macOS 的 DSH 0.3.0-rc.2 已确认安装记录。Windows 可尝试相同步骤�
 
 **临时演示 · Web 面板**
 
-先安装带 npm 的 Node.js 和 DeepSeek Harness。macOS 在终端运行已发布版本，首次提示安装时输入 `y`。
+安装带 npm 的 Node.js 和 DeepSeek Harness。在 macOS 终端或 Windows PowerShell 中运行以下命令，首次提示安装时核对包名并输入 `y`。
 
 ```sh
-npx @miaomeng1/dsh-sticky-notes@0.4.0-lab.4
+npx @miaomeng1/dsh-sticky-notes@0.4.0-lab.5
 ```
 
-Windows 上的 lab.4 依赖 Bash。可下载 [新版启动器源码 ZIP](https://github.com/miaomeng1/dsh-sticky-notes/archive/be1115dfd8300f24e859bff33bf201bc793c03db.zip) 并解压，在包含 `package.json` 的目录打开 PowerShell，运行 `node cli.js`。若找不到 DSH，请按 [安装说明](https://github.com/miaomeng1/dsh-sticky-notes/blob/be1115dfd8300f24e859bff33bf201bc793c03db/README.md) 设置 `DSH_BIN`。该源码版本 lab.5 尚未发布到 npm。
+lab.5 已发布，启动器无需 Bash。macOS 已验证真实 DSH，Windows 已通过模拟命令测试。若找不到 DSH，请按 [安装说明](https://github.com/miaomeng1/dsh-sticky-notes#安装与启动) 设置 `DSH_BIN`。
 
 浏览器未自动打开时，访问终端显示的本机地址。演示期间保持终端运行，结束时按 Ctrl+C。此方式仅在当前 Web 进程中加载插件。
 
