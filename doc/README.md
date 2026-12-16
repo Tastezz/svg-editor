@@ -259,3 +259,38 @@ Explorer 文件项在增加徽标后仍表示同一个资源，这是与经典 D
 **A.2 大纲定位。** 在原生 Outline 点击 `rect#start` 后，编辑器定位到第 4 行第 8 列。左侧可见两级分组和匿名的 `text`，面包屑也显示当前路径。在此窗口将 id 改名后，保存前便可看到 `rect#end`。撤销改名后，删去第 9 行闭合标签末尾的 `>`，大纲提示 `No symbols found in document 'example.svg'`。撤销删除后 `rect#start` 自动恢复。
 
 ![原生大纲选中 rect#start，编辑器定位到第 4 行第 8 列](images/vscode-svg-outline.png)
+
+## Phase 2 第三部分 · dsh 项目便签与待办管理
+
+在多个项目和智能体会话之间切换时，开发者可以在 DeepSeek Harness 的便签面板中按项目记录设计决策、跟踪待办，并通过搜索找回已完成的任务。
+
+- [独立源码仓库与测试](https://github.com/miaomeng1/dsh-sticky-notes) · [npm 安装包](https://www.npmjs.com/package/@miaomeng1/dsh-sticky-notes) · [面板截图](https://github.com/miaomeng1/dsh-sticky-notes/blob/main/demo/board.png)
+- 课程版基于 [Saiful Pantho 的 Sticky Notes](https://github.com/Saifulpantho/deepseek-harness-sticky-notes) 0.3.1 二次开发，沿用 GPL-2.0-only 许可。改进包括快捷筛选、搜索折叠的已完成任务、中文输入法兼容和防重复提交。
+
+### 安装与启动（任选一种）
+
+**日常使用 · DSH 桌面端**
+
+1. 打开 DeepSeek Harness，进入「插件」页面，选择安装插件。
+2. 在 npm 包名输入框粘贴 `@miaomeng1/dsh-sticky-notes`。务必保留 `@miaomeng1/`，否则会匹配到其他作者的同名插件。输入框只填包名。
+3. 确认安装并启用，按提示重启 DSH，在侧栏打开「便签」。可新建一条便签再重启，验证入口和内容是否保留。
+
+macOS 的 DSH 0.3.0-rc.2 已确认安装记录。Windows 可尝试相同步骤，桌面端重启恢复及 Windows 真机效果尚待验证。
+
+**临时演示 · Web 面板**
+
+先安装带 npm 的 Node.js 和 DeepSeek Harness。macOS 在终端运行已发布版本，首次提示安装时输入 `y`。
+
+```sh
+npx @miaomeng1/dsh-sticky-notes@0.4.0-lab.4
+```
+
+Windows 上的 lab.4 依赖 Bash。可下载 [新版启动器源码 ZIP](https://github.com/miaomeng1/dsh-sticky-notes/archive/be1115dfd8300f24e859bff33bf201bc793c03db.zip) 并解压，在包含 `package.json` 的目录打开 PowerShell，运行 `node cli.js`。若找不到 DSH，请按 [安装说明](https://github.com/miaomeng1/dsh-sticky-notes/blob/be1115dfd8300f24e859bff33bf201bc793c03db/README.md) 设置 `DSH_BIN`。该源码版本 lab.5 尚未发布到 npm。
+
+浏览器未自动打开时，访问终端显示的本机地址。演示期间保持终端运行，结束时按 Ctrl+C。此方式仅在当前 Web 进程中加载插件。
+
+### 演示步骤
+
+1. 打开「便签」，在「SVG 编辑器」项目中记录一条设计决策，并添加待办「验证大纲定位」。
+2. 勾选该任务并折叠「已完成」，搜索「大纲」，确认仍能找到这条任务。
+3. 清除筛选并刷新页面，重新打开便签面板，确认记录和完成状态已保存。
